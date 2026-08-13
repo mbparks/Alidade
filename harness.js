@@ -1,4 +1,4 @@
-/* ALIDADE :: harness.js :: v1.2.0
+/* ALIDADE :: harness.js :: v1.2.1
    Node harness. Loads alidade.html in jsdom, runs the in-app assertions,
    then runs DOM, audit and contrast checks that cannot live inside the app.
    Usage:  node harness.js
@@ -296,7 +296,7 @@ check("proof 4 offers to adopt the datum it identified", () => {
   assert(b, "no adopt button offered");
   b.click();
   assert(doc.getElementById("datumSel").value === "ellipsoid", "datum not adopted");
-  assert(doc.getElementById("geoidSep").value === "-32", "separation not carried across");
+  assert(Math.abs(parseFloat(doc.getElementById("geoidSep").value) - (-32)) < 0.005, "separation not carried across: " + doc.getElementById("geoidSep").value);
 });
 check("the platform true switch is off until a proof says otherwise", () => {
   assert(doc.getElementById("platTrue").checked === false, "switch defaulted on");
@@ -354,6 +354,50 @@ check("a stored profile can be forgotten", () => {
   btn.click();
   assert(!A.state.camProfiles["test camera|1280x720|z1"], "profile survived a forget");
   assert(/no profiles stored/.test(doc.getElementById("profRows").textContent), "table not emptied");
+});
+
+
+check("the unit selector redraws every measured value", () => {
+  doc.getElementById("mLat").value = "39.6528";
+  doc.getElementById("mLon").value = "-78.7625";
+  doc.getElementById("mAlt").value = "213";
+  doc.getElementById("btnManualFix").click();
+  assert(/213\.0 m/.test(doc.getElementById("elRaw").textContent), "metric raw wrong: " + doc.getElementById("elRaw").textContent);
+  const sel = doc.getElementById("unitSel");
+  sel.value = "imperial";
+  sel.dispatchEvent(new win.Event("change"));
+  assert(/698\.8 ft/.test(doc.getElementById("elRaw").textContent), "imperial raw wrong: " + doc.getElementById("elRaw").textContent);
+  assert(/feet/.test(doc.querySelector('label[for="bmKnown"]').textContent), "label not relabelled");
+});
+check("a typed length is read in the unit on the glass", () => {
+  doc.getElementById("geoidSep").value = "-100";
+  doc.getElementById("geoidSep").dispatchEvent(new win.Event("input"));
+  assert(Math.abs(A.state.elev.geoid - (-30.48)) < 0.001, "feet not converted on input: " + A.state.elev.geoid);
+  const corr = doc.getElementById("elCorr").textContent;
+  assert(/798\.8 ft/.test(corr), "corrected chain wrong in feet: " + corr);
+});
+check("switching units converts what is already typed rather than reinterpreting it", () => {
+  const sel = doc.getElementById("unitSel");
+  sel.value = "metric";
+  sel.dispatchEvent(new win.Event("change"));
+  assert(Math.abs(parseFloat(doc.getElementById("geoidSep").value) - (-30.48)) < 0.01,
+    "typed field not converted: " + doc.getElementById("geoidSep").value);
+  assert(Math.abs(A.state.elev.geoid - (-30.48)) < 0.001, "stored value drifted on a unit switch");
+});
+check("the stored altitude is metres no matter how it was typed", () => {
+  const sel = doc.getElementById("unitSel");
+  sel.value = "imperial";
+  sel.dispatchEvent(new win.Event("change"));
+  doc.getElementById("mAlt").value = "1000";
+  doc.getElementById("btnManualFix").click();
+  assert(Math.abs(A.state.fix.alt - 304.8) < 0.01, "typed feet not stored as metres: " + A.state.fix.alt);
+  sel.value = "metric";
+  sel.dispatchEvent(new win.Event("change"));
+  assert(/304\.8 m/.test(doc.getElementById("elRaw").textContent), "round trip wrong: " + doc.getElementById("elRaw").textContent);
+});
+check("unit choice does not leak into the session file", () => {
+  const json = JSON.stringify(A.state.marks.concat([]));
+  assert(json.indexOf("ft") === -1, "a unit label reached stored data");
 });
 
 console.log("\n" + pass + " passed, " + fail + " failed");

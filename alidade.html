@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ALIDADE :: alidade.html :: v1.2.0 -->
+<!-- ALIDADE :: alidade.html :: v1.2.1 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -122,6 +122,13 @@ ul.tight li{margin:3px 0}
       <div class="sub"><span id="fiLabel">FI-225</span> &middot; v<span id="verLabel">1.0.0</span></div>
     </div>
     <span class="grow"></span>
+    <div class="field" style="margin:0">
+      <label for="unitSel" class="small">UNITS</label>
+      <select id="unitSel">
+        <option value="metric">Metric</option>
+        <option value="imperial">Imperial</option>
+      </select>
+    </div>
     <div class="field" style="margin:0">
       <label for="themeSel" class="small">THEME</label>
       <select id="themeSel">
@@ -587,7 +594,7 @@ ul.tight li{margin:3px 0}
 /* ============================================================
    ALIDADE :: core
    ============================================================ */
-var APP = { name:"ALIDADE", fi:"FI-225", version:"1.2.0" };
+var APP = { name:"ALIDADE", fi:"FI-225", version:"1.2.1" };
 
 var S = {
   fix:null, fixSource:"none", fixT:0,
@@ -600,7 +607,7 @@ var S = {
   spin:{on:false, samples:[], gyroCum:0, lastT:0, seen:false, result:null},
   trav:{on:false, lastT:0},
   camProfiles:{},
-  showArchived:false, debug:false, theme:"night",
+  showArchived:false, debug:false, theme:"night", units:"metric",
   log:[]
 };
 
@@ -623,6 +630,75 @@ function renderLog(){
 function norm360(a){ a = a % 360; return a < 0 ? a + 360 : a; }
 function norm180(a){ a = norm360(a); return a > 180 ? a - 360 : a; }
 function angDiff(a,b){ return Math.abs(norm180(a-b)); }
+
+
+/* ---------- units ----------
+   Presentation only. Everything measured, stored, judged and exported stays SI.
+   The selector changes what is drawn on the glass and how a typed number is read. */
+var FT_PER_M = 3.280839895013123;
+var MI_PER_M = 0.0006213711922373339;
+var MPH_PER_MPS = 2.2369362920544025;
+function imperial(){ return S.units === "imperial"; }
+function lenUnit(){ return imperial() ? "ft" : "m"; }
+function lenWord(){ return imperial() ? "feet" : "metres"; }
+function mToDisp(m){ return imperial() ? m*FT_PER_M : m; }
+function dispToM(v){ return imperial() ? v/FT_PER_M : v; }
+function fmtLen(m, dp){
+  if (m === null || m === undefined || !isFinite(m)) return "-";
+  dp = (dp === undefined) ? 1 : dp;
+  return mToDisp(m).toFixed(dp) + " " + lenUnit();
+}
+function fmtSigned(m, dp){
+  if (m === null || m === undefined || !isFinite(m)) return "-";
+  var v = mToDisp(m);
+  return (v >= 0 ? "+" : "") + v.toFixed(dp === undefined ? 1 : dp) + " " + lenUnit();
+}
+function fmtRange(m){
+  if (m === null || m === undefined || !isFinite(m)) return "-";
+  if (imperial()){
+    var ft = m*FT_PER_M;
+    return ft < 5280 ? (ft.toFixed(0) + " ft") : ((m*MI_PER_M).toFixed(3) + " mi");
+  }
+  return m < 1000 ? (m.toFixed(1) + " m") : ((m/1000).toFixed(3) + " km");
+}
+function fmtSpeed(mps){
+  if (mps === null || mps === undefined || !isFinite(mps)) return "-";
+  return imperial() ? (mps*MPH_PER_MPS).toFixed(1) + " mph" : mps.toFixed(2) + " m/s";
+}
+/* typed length fields hold a number in the displayed unit and are read back into metres */
+var LEN_INPUTS = ["mAlt","geoidSep","bmKnown","p4Known","p4N"];
+function relabelUnits(){
+  var word = lenWord();
+  var pairs = [
+    ["mAlt", "Altitude, " + word + " (optional)"],
+    ["geoidSep", "Geoid separation N, " + word + " (orthometric = ellipsoidal minus N)"],
+    ["bmKnown", "Known elevation at this spot, " + word],
+    ["p4Known", "Published orthometric elevation, " + word],
+    ["p4N", "Published geoid separation N, " + word],
+    ["settleSec", "Averaging interval, seconds"]
+  ];
+  pairs.forEach(function(pr){
+    var lab = document.querySelector('label[for="' + pr[0] + '"]');
+    if (lab) lab.textContent = pr[1];
+  });
+}
+function setUnits(sys, convertFields){
+  var was = S.units;
+  if (convertFields && was !== sys){
+    LEN_INPUTS.forEach(function(id){
+      var el = $(id); if (!el || !el.value.trim()) return;
+      var v = parseFloat(el.value);
+      if (!isFinite(v)) return;
+      var metres = (was === "imperial") ? v/FT_PER_M : v;
+      el.value = ((sys === "imperial") ? metres*FT_PER_M : metres).toFixed(2);
+    });
+  }
+  S.units = sys;
+  try { localStorage.setItem("alidade.units", sys); } catch(e){}
+  relabelUnits();
+  renderFix(); renderElev(); renderNorth(); renderMarks(); renderSettle();
+  if ($("p4Raw")) txt("p4Raw", (S.fix && S.fix.alt !== null) ? fmtLen(S.fix.alt, 2) : "no altitude");
+}
 
 /* ---------- coordinate formats ---------- */
 function fmtDD(lat,lon,dp){
@@ -1081,6 +1157,7 @@ function setTheme(t){
   try { localStorage.setItem("alidade.theme", t); } catch(e){}
 }
 $("themeSel").addEventListener("change", function(){ setTheme(this.value); });
+$("unitSel").addEventListener("change", function(){ setUnits(this.value, true); });
 
 /* ---------- wake lock ---------- */
 var wakeLock = null;
@@ -1130,7 +1207,7 @@ $("btnManualFix").addEventListener("click", function(){
   if (la === null || lo === null || la < -90 || la > 90 || lo < -180 || lo > 180){
     txt("fixSource","Manual fix refused: latitude and longitude must be decimal degrees in range."); return;
   }
-  S.fix = { lat:la, lon:lo, acc:null, alt:(al===null?null:al), altAcc:null, speed:null, cog:null, t:Date.now() };
+  S.fix = { lat:la, lon:lo, acc:null, alt:(al===null?null:dispToM(al)), altAcc:null, speed:null, cog:null, t:Date.now() };
   S.fixSource = "manual"; S.fixT = Date.now();
   txt("fixSource","Manual fix set. Nothing on this screen came from a sensor.");
   renderFix(); renderElev(); renderMarks();
@@ -1149,11 +1226,11 @@ function renderFix(){
   txt("fmtMGRS", toMGRS(f.lat, f.lon, 5) || "outside MGRS limits");
   txt("fmtGrid6", toGrid(f.lat, f.lon, 6) || "-");
   txt("fmtGrid8", toGrid(f.lat, f.lon, 8) || "-");
-  txt("qAcc", f.acc === null ? "not reported" : ("\u00b1" + f.acc.toFixed(1) + " m"));
-  txt("qSpeed", f.speed === null ? "not reported" : (f.speed.toFixed(2) + " m/s"));
+  txt("qAcc", f.acc === null ? "not reported" : ("\u00b1" + fmtLen(f.acc, 1)));
+  txt("qSpeed", f.speed === null ? "not reported" : fmtSpeed(f.speed));
   txt("qCog", f.cog === null ? "not reported" : (f.cog.toFixed(1) + "\u00b0"));
   txt("qAge", ((Date.now()-S.fixT)/1000).toFixed(0) + " s");
-  txt("stFix", "FIX: " + (S.fixSource === "manual" ? "manual" : (f.acc===null?"ok":("\u00b1"+f.acc.toFixed(0)+"m"))));
+  txt("stFix", "FIX: " + (S.fixSource === "manual" ? "manual" : (f.acc===null?"ok":("\u00b1"+fmtLen(f.acc,0)))));
   renderSettle();
 }
 setInterval(function(){ if (S.fix) txt("qAge", ((Date.now()-S.fixT)/1000).toFixed(0) + " s"); }, 1000);
@@ -1174,7 +1251,7 @@ $("btnSettle").addEventListener("click", function(){
 $("btnSettleStop").addEventListener("click", function(){ S.settle.on = false; renderSettle(); });
 $("btnSettleAdopt").addEventListener("click", function(){
   var st = settleStats(); if (!st) return;
-  addMark("settled mean", "mean of " + st.n + " samples, sd " + st.sdTot.toFixed(2) + " m", st.lat, st.lon);
+  addMark("settled mean", "mean of " + st.n + " samples, sd " + fmtLen(st.sdTot, 2), st.lat, st.lon);
   showStation("marks");
 });
 function settleStats(){
@@ -1197,8 +1274,8 @@ function renderSettle(){
   if (S.settle.on && (Date.now()-S.settle.t0)/1000 > S.settle.secs){ S.settle.on = false; log("settle complete", true); }
   txt("seN", st ? String(st.n) : "0");
   txt("seMean", st ? fmtDD(st.lat, st.lon) : "-");
-  txt("seSD", st ? (st.sdN.toFixed(2) + " / " + st.sdE.toFixed(2) + " m") : "-");
-  txt("seMax", st ? (st.max.toFixed(2) + " m") : "-");
+  txt("seSD", st ? (mToDisp(st.sdN).toFixed(2) + " / " + mToDisp(st.sdE).toFixed(2) + " " + lenUnit()) : "-");
+  txt("seMax", st ? fmtLen(st.max, 2) : "-");
   drawDrift(st);
 }
 function drawDrift(st){
@@ -1214,10 +1291,11 @@ function drawDrift(st){
   var span = Math.max(1, st.max*1.2);
   var sc = Math.min(W,H)/2/span;
   g.strokeStyle = css.getPropertyValue("--brass-dim").trim() || "#a80";
-  [1,2,5,10,20].forEach(function(r){
+  var rings = imperial() ? [5,10,25,50,100].map(function(ft){ return ft/FT_PER_M; }) : [1,2,5,10,20];
+  rings.forEach(function(r){
     if (r*sc < Math.min(W,H)/2){
       g.beginPath(); g.arc(W/2,H/2,r*sc,0,Math.PI*2); g.stroke();
-      g.fillText(r+" m", W/2 + r*sc + 2, H/2 - 2);
+      g.fillText(fmtLen(r,0), W/2 + r*sc + 2, H/2 - 2);
     }
   });
   g.fillStyle = css.getPropertyValue("--accent").trim() || "#7fc9e8";
@@ -1231,34 +1309,35 @@ function drawDrift(st){
 /* ---------- elevation ---------- */
 $("datumSel").addEventListener("change", function(){ S.elev.datum = this.value; renderElev(); });
 $("geoidSep").addEventListener("input", function(){
-  var v = parseDMSish(this.value); S.elev.geoid = (v===null?null:v); renderElev();
+  var v = parseDMSish(this.value); S.elev.geoid = (v===null?null:dispToM(v)); renderElev();
 });
 $("btnBmCapture").addEventListener("click", function(){
-  var known = parseDMSish($("bmKnown").value);
+  var knownDisp = parseDMSish($("bmKnown").value);
+  var known = (knownDisp === null) ? null : dispToM(knownDisp);
   if (known === null || !S.fix || S.fix.alt === null){
     txt("bmOffset","refused: needs a known elevation and a raw altitude"); return;
   }
   var pre = elevationChain(S.fix.alt, S.elev.geoid, null).value;
   S.elev.bm = { offset: known - pre, known:known, raw:S.fix.alt, at:new Date().toISOString(),
                 lat:S.fix.lat, lon:S.fix.lon };
-  log("benchmark captured, offset " + S.elev.bm.offset.toFixed(2) + " m", true);
+  log("benchmark captured, offset " + fmtLen(S.elev.bm.offset, 2), true);
   renderElev();
 });
 $("btnBmClear").addEventListener("click", function(){ S.elev.bm = null; renderElev(); });
 function renderElev(){
   var f = S.fix;
   var raw = f ? f.alt : null;
-  txt("elRaw", raw === null ? "no altitude" : (raw.toFixed(1) + " m"));
-  txt("elAcc", (f && f.altAcc !== null) ? ("\u00b1" + f.altAcc.toFixed(1) + " m") : "not reported");
+  txt("elRaw", raw === null ? "no altitude" : fmtLen(raw, 1));
+  txt("elAcc", (f && f.altAcc !== null) ? ("\u00b1" + fmtLen(f.altAcc, 1)) : "not reported");
   txt("elDatum", "unknown, the browser does not say");
   var ch = elevationChain(raw, S.elev.geoid, S.elev.bm);
-  txt("elCorr", ch.value === null ? "-" : (ch.value.toFixed(1) + " m"));
-  txt("elChainRaw", raw === null ? "-" : (raw.toFixed(2) + " m"));
+  txt("elCorr", ch.value === null ? "-" : fmtLen(ch.value, 1));
+  txt("elChainRaw", raw === null ? "-" : fmtLen(raw, 2));
   var gs = ch.steps.filter(function(s){ return s.name === "geoid separation"; })[0];
-  txt("elChainGeoid", gs ? (gs.delta.toFixed(2) + " m") : "none");
+  txt("elChainGeoid", gs ? fmtLen(gs.delta, 2) : "none");
   var bs = ch.steps.filter(function(s){ return s.name === "benchmark offset"; })[0];
-  txt("elChainBm", bs ? (bs.delta.toFixed(2) + " m") : "none");
-  txt("bmOffset", S.elev.bm ? (S.elev.bm.offset.toFixed(2) + " m") : "none");
+  txt("elChainBm", bs ? fmtLen(bs.delta, 2) : "none");
+  txt("bmOffset", S.elev.bm ? fmtLen(S.elev.bm.offset, 2) : "none");
   txt("bmWhen", S.elev.bm ? (S.elev.bm.at + " at " + S.elev.bm.lat.toFixed(5) + ", " + S.elev.bm.lon.toFixed(5)) : "-");
   var label = "unlabelled";
   if (S.elev.datum === "ellipsoid") label = gs ? "orthometric, from asserted HAE" : "ellipsoidal, HAE";
@@ -1368,7 +1447,7 @@ function renderNorth(){
   txt("sElev", h ? (h.camEl.toFixed(1) + "\u00b0") : "-");
   txt("sRoll", h ? (h.roll.toFixed(1) + "\u00b0") : "-");
   txt("sScreen", String(S.north.screen) + "\u00b0");
-  if (S.settle.on === false && $("p4Raw")) txt("p4Raw", (S.fix && S.fix.alt !== null) ? (S.fix.alt.toFixed(2) + " m") : "no altitude");
+  if (S.settle.on === false && $("p4Raw")) txt("p4Raw", (S.fix && S.fix.alt !== null) ? fmtLen(S.fix.alt, 2) : "no altitude");
 }
 $("declVal").addEventListener("input", function(){
   var v = parseDMSish(this.value); S.north.decl = (v===null?null:v); renderNorth();
@@ -1591,7 +1670,7 @@ function drawOverlay(){
       g.beginPath(); g.arc(x, y, 10, 0, Math.PI*2); g.stroke();
       g.beginPath(); g.moveTo(x, y-10); g.lineTo(x, y-26); g.stroke();
       g.fillStyle = "rgba(0,0,0,0.5)";
-      var label = m.name + "  " + br.toFixed(0) + "\u00b0  " + (rg>1000 ? (rg/1000).toFixed(2)+" km" : rg.toFixed(0)+" m");
+      var label = m.name + "  " + br.toFixed(0) + "\u00b0  " + fmtRange(rg);
       g.font = "15px monospace"; g.textAlign = "left";
       var w = g.measureText(label).width;
       g.fillRect(x+12, y-40, w+10, 22);
@@ -1617,8 +1696,8 @@ function drawOverlay(){
   var f = S.fix;
   g.fillText(f ? (f.lat.toFixed(5) + ", " + f.lon.toFixed(5)) : "no fix", 12, H-42);
   var ch = elevationChain(f?f.alt:null, S.elev.geoid, S.elev.bm);
-  g.fillText((f && f.alt!==null ? ("raw " + f.alt.toFixed(0) + " m" + (ch.steps.length ? "  corr " + ch.value.toFixed(0) + " m" : "")) : "no altitude")
-    + (f && f.acc!==null ? ("   \u00b1" + f.acc.toFixed(0) + " m") : ""), 12, H-22);
+  g.fillText((f && f.alt!==null ? ("raw " + fmtLen(f.alt,0) + (ch.steps.length ? "  corr " + fmtLen(ch.value,0) : "")) : "no altitude")
+    + (f && f.acc!==null ? ("   \u00b1" + fmtLen(f.acc,0)) : ""), 12, H-22);
   g.textAlign = "right"; g.fillStyle = faint;
   g.fillText("vert " + camEl.toFixed(1) + "\u00b0", W-12, H-42);
   g.fillText(S.north.decl !== null ? "decl " + S.north.decl.toFixed(1) + "\u00b0" : "no declination", W-12, H-22);
@@ -1780,8 +1859,8 @@ function renderMarks(){
       var rg = haversine(f.lat,f.lon,m.lat,m.lon);
       var dz = (m.elev!==null && f.alt!==null) ? (m.elev - f.alt) : null;
       cell(tr, br.toFixed(1)+"\u00b0", "mono");
-      cell(tr, rg>1000 ? (rg/1000).toFixed(3)+" km" : rg.toFixed(1)+" m", "mono");
-      cell(tr, dz===null ? "-" : (dz>=0?"+":"") + dz.toFixed(1)+" m", "mono");
+      cell(tr, fmtRange(rg), "mono");
+      cell(tr, dz===null ? "-" : fmtSigned(dz, 1), "mono");
     } else { cell(tr,"-"); cell(tr,"-"); cell(tr,"-"); }
     var td = document.createElement("td");
     td.appendChild(mkBtn(m.archived?"RESTORE":"ARCHIVE", function(){ m.archived = !m.archived; persist(); renderMarks(); }));
@@ -1833,7 +1912,7 @@ $("btnResect").addEventListener("click", function(){
     "Intersection " + res.lat.toFixed(6) + ", " + res.lon.toFixed(6),
     "MGRS " + (toMGRS(res.lat,res.lon,5) || "-"),
     "Cut angle " + res.cut.toFixed(1) + " degrees, quality " + (res.quality*100).toFixed(0) + " percent",
-    "Range from ray 1 " + res.rangeA.toFixed(1) + " m, from ray 2 " + res.rangeB.toFixed(1) + " m",
+    "Range from ray 1 " + fmtRange(res.rangeA) + ", from ray 2 " + fmtRange(res.rangeB),
     "Position error grows as one over the sine of the cut angle, and neither ray is better than the compass that shot it."
   ];
   lines.forEach(function(l){ var d = document.createElement("div"); d.textContent = l; box.appendChild(d); });
@@ -1920,15 +1999,15 @@ function proofBenchmark(inp){
              detail:"the geoid separation here is smaller than the vertical uncertainty, so the two datums are not separable at this site" };
   var dOrtho = Math.abs(inp.raw - inp.known);
   var dHae = Math.abs(inp.raw - (inp.known + inp.N));
-  var head = "raw " + inp.raw.toFixed(1) + " m against published " + inp.known.toFixed(1) +
-             " m, tolerance " + tol.toFixed(1) + " m";
+  var head = "raw " + fmtLen(inp.raw,1) + " against published " + fmtLen(inp.known,1) +
+             ", tolerance " + fmtLen(tol,1);
   if (dOrtho <= tol && dHae > tol)
     return { verdict:"pass", datum:"orthometric", detail:head + ". The platform is delivering ORTHOMETRIC height, so do not enter a geoid separation on station 02." };
   if (dHae <= tol && dOrtho > tol)
     return { verdict:"pass", datum:"ellipsoid", detail:head + ". The platform is delivering ELLIPSOIDAL height, so the geoid separation on station 02 is required." };
   if (dOrtho <= tol && dHae <= tol)
     return { verdict:"inconclusive", detail:head + ". Both datums fit inside the tolerance. Let the fix settle and try again." };
-  return { verdict:"fail", detail:head + ". Neither datum fits: off by " + dOrtho.toFixed(1) + " m as orthometric and " + dHae.toFixed(1) + " m as ellipsoidal. Check the published values and the fix quality." };
+  return { verdict:"fail", detail:head + ". Neither datum fits: off by " + fmtLen(dOrtho,1) + " as orthometric and " + fmtLen(dHae,1) + " as ellipsoidal. Check the published values and the fix quality." };
 }
 
 function proofResection(res, target){
@@ -1943,8 +2022,8 @@ function proofResection(res, target){
   var frac = meanRange > 0 ? err/meanRange : 1;
   var v = frac <= 0.02 ? "pass" : (frac <= 0.05 ? "marginal" : "fail");
   return { verdict:v, error:err, fraction:frac,
-           detail:"missed by " + err.toFixed(1) + " m at a mean range of " + meanRange.toFixed(0) +
-                  " m, " + (frac*100).toFixed(1) + " percent, cut angle " + res.cut.toFixed(1) + " degrees" };
+           detail:"missed by " + fmtLen(err,1) + " at a mean range of " + fmtRange(meanRange) +
+                  ", " + (frac*100).toFixed(1) + " percent, cut angle " + res.cut.toFixed(1) + " degrees" };
 }
 
 function fileProof(name, result, inputs){
@@ -2044,15 +2123,15 @@ $("btnP3Run").addEventListener("click", function(){
 /* proof 4 */
 $("btnP4Run").addEventListener("click", function(){
   var inp = { raw: (S.fix && S.fix.alt !== null) ? S.fix.alt : NaN,
-              known: parseFloat($("p4Known").value),
-              N: parseFloat($("p4N").value),
+              known: dispToM(parseFloat($("p4Known").value)),
+              N: dispToM(parseFloat($("p4N").value)),
               altAcc: (S.fix && S.fix.altAcc !== null) ? S.fix.altAcc : NaN };
   var r = proofBenchmark(inp);
   verdictBox($("p4Out"), r);
   if (r.datum){
     var b = mkBtn("ADOPT THIS DATUM ON STATION 02", function(){
       S.elev.datum = r.datum; $("datumSel").value = r.datum;
-      if (r.datum === "ellipsoid"){ S.elev.geoid = inp.N; $("geoidSep").value = String(inp.N); }
+      if (r.datum === "ellipsoid"){ S.elev.geoid = inp.N; $("geoidSep").value = mToDisp(inp.N).toFixed(2); }
       else { S.elev.geoid = null; $("geoidSep").value = ""; }
       persist(); renderElev();
     });
@@ -2173,7 +2252,7 @@ function applySession(o){
   if (o.camera && typeof o.camera.fovDeg === "number"){
     S.cam.fovDeg = o.camera.fovDeg; S.cam.f = fovToFocal(o.camera.fovDeg); S.cam.fovSrc = "imported";
   }
-  if (S.elev.geoid !== null) $("geoidSep").value = String(S.elev.geoid);
+  if (S.elev.geoid !== null) $("geoidSep").value = mToDisp(S.elev.geoid).toFixed(2);
   if (S.north.decl !== null) $("declVal").value = String(S.north.decl);
   if (S.north.declDate) $("declDate").value = S.north.declDate;
   $("datumSel").value = S.elev.datum;
@@ -2634,6 +2713,75 @@ T("Camera signature changes when the zoom moves under a calibration", function()
   eq(camSignature(null), null, "no settings, no signature");
 });
 
+
+T("Unit conversion is exact both ways", function(){
+  var keep = S.units;
+  S.units = "metric";
+  near(mToDisp(100), 100, 1e-12, "metric is a pass through");
+  near(dispToM(100), 100, 1e-12, "and back");
+  S.units = "imperial";
+  near(mToDisp(1), 3.280839895013123, 1e-12, "one metre in feet");
+  near(mToDisp(1609.344), 5280, 1e-9, "a statute mile");
+  near(dispToM(3.280839895013123), 1, 1e-12, "one foot back to metres");
+  [0, 0.5, 213, -32.6, 12345.678].forEach(function(m){
+    near(dispToM(mToDisp(m)), m, 1e-9, "round trip at " + m);
+  });
+  S.units = keep;
+});
+T("Length and range formatting cross over at the right place", function(){
+  var keep = S.units;
+  S.units = "metric";
+  eq(fmtLen(213, 1), "213.0 m"); eq(fmtSigned(-4.25, 1), "-4.3 m"); eq(fmtSigned(4.25, 1), "+4.3 m");
+  eq(fmtRange(999.4), "999.4 m"); eq(fmtRange(1000), "1.000 km"); eq(fmtSpeed(1.5), "1.50 m/s");
+  S.units = "imperial";
+  eq(fmtLen(1, 2), "3.28 ft");
+  eq(fmtRange(1609.343), "5280 ft", "just inside a mile stays in feet");
+  eq(fmtRange(1609.345), "1.000 mi", "just past a mile turns over");
+  eq(fmtSpeed(1), "2.2 mph");
+  eq(fmtLen(null), "-"); eq(fmtRange(undefined), "-"); eq(fmtSpeed(NaN), "-");
+  S.units = keep;
+});
+T("Units are presentation only and never move a threshold", function(){
+  var keep = S.units;
+  var inp = { raw:268, known:300, N:-32, altAcc:2 };
+  S.units = "metric";
+  var a = proofBenchmark(inp);
+  S.units = "imperial";
+  var b = proofBenchmark(inp);
+  eq(a.verdict, b.verdict, "verdict moved with the unit selector");
+  eq(a.datum, b.datum, "datum moved with the unit selector");
+  if (a.detail === b.detail) throw new Error("the wording should follow the units even though the judgement does not");
+  if (b.detail.indexOf(" ft") === -1) throw new Error("imperial detail is not in feet");
+  var target = { lat:39.66, lon:-78.75 };
+  var r1 = { lat:39.6528, lon:-78.7625 }, r2 = { lat:39.6528, lon:-78.74 };
+  r1.bearing = initialBearing(r1.lat,r1.lon,target.lat,target.lon);
+  r2.bearing = initialBearing(r2.lat,r2.lon,target.lat,target.lon);
+  var res = resect(r1,r2);
+  var pi = proofResection(res, target);
+  S.units = "metric";
+  var pm = proofResection(res, target);
+  eq(pi.verdict, pm.verdict, "resection verdict moved with the unit selector");
+  near(pi.error, pm.error, 1e-12, "the stored error is always metres");
+  S.units = keep;
+});
+T("Stored and exported values stay SI whatever is on the glass", function(){
+  var keep = S.units, keepMarks = S.marks;
+  S.units = "imperial";
+  S.marks = [{ id:"u1", name:"probe", note:"", lat:39.5, lon:-78.5, elev:300, rawElev:332, acc:5, at:"now", archived:false }];
+  var o = JSON.parse(JSON.stringify(sessionObject()));
+  eq(o.marks[0].elev, 300, "elevation exported in metres");
+  eq(o.marks[0].acc, 5, "accuracy exported in metres");
+  eq(validateSession(o).length, 0, "export still validates");
+  S.marks = keepMarks; S.units = keep;
+});
+T("The elevation chain is unit blind", function(){
+  var keep = S.units;
+  S.units = "imperial";
+  var ch = elevationChain(100, -32, { offset:3 });
+  near(ch.value, 135, 1e-9, "the chain works in metres regardless of the selector");
+  S.units = keep;
+});
+
 T("Service worker must refuse to register from file protocol", function(){
   eq(swAllowed("file:", false), false, "file origin");
   eq(swAllowed("https:", true), true, "https origin");
@@ -2708,6 +2856,11 @@ function boot(){
   var t = "night";
   try { t = localStorage.getItem("alidade.theme") || "night"; } catch(e){}
   setTheme(t); $("themeSel").value = t;
+  var u = "metric";
+  try { u = localStorage.getItem("alidade.units") || "metric"; } catch(e){}
+  S.units = (u === "imperial") ? "imperial" : "metric";
+  $("unitSel").value = S.units;
+  relabelUnits();
   restore();
   renderMarks(); renderRays(); renderSightings(); renderElev(); renderNorth(); renderFov(); renderCaps(); renderSettle(); renderProofs();
   if (screen.orientation && screen.orientation.addEventListener){
@@ -2732,6 +2885,8 @@ window.ALIDADE = {
   proofLandscape:proofLandscape, proofDeclination:proofDeclination, proofFov:proofFov,
   proofBenchmark:proofBenchmark, proofResection:proofResection, circMean:circMean,
   lstsq:lstsq, unwrapDeg:unwrapDeg, spinFit:spinFit, spinAnalyse:spinAnalyse,
+  fmtLen:fmtLen, fmtRange:fmtRange, fmtSpeed:fmtSpeed, fmtSigned:fmtSigned,
+  mToDisp:mToDisp, dispToM:dispToM, setUnits:function(u){ setUnits(u, false); },
   solveFocal3:solveFocal3, camSignature:camSignature,
   trueHeading:trueHeading,
   runSelfTest:function(){ return runSelfTest(); }, tests:TESTS, state:S

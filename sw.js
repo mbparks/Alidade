@@ -1,7 +1,7 @@
-/* ALIDADE :: sw.js :: v1.2.0
+/* ALIDADE :: sw.js :: v1.2.1
    Additive offline layer. The instrument runs from disk without this file.
    Cache name is version stamped and must be bumped on every release. */
-const CACHE = "alidade-v1.2.0";
+const CACHE = "alidade-v1.2.1";
 const ASSETS = [
   "./alidade.html",
   "./manifest.webmanifest",

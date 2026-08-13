@@ -1,6 +1,6 @@
 # ALIDADE
 
-**FI-225 (proposed number, unconfirmed) &middot; v1.2.0**
+**FI-225 (proposed number, unconfirmed) &middot; v1.2.1**
 
 A handheld position and bearing instrument for a smartphone. It answers three questions in the field: where am I, how high am I, and what am I looking at.
 
@@ -24,6 +24,16 @@ Single file. No build step, no libraries, no CDN, no network request of any kind
 The magnetometer, the GNSS course over ground, and the magnetic to true conversion are three independent answers, not three views of one answer. ALIDADE never averages them and never picks one for you.
 
 A phone magnetometer standing next to a truck body, a panel, a gate or a battery reads confidently wrong, and a web page has no way to detect hard iron interference. The only warning you get is that the ground track and the compass stop agreeing. That is why the disagreement is displayed as a reading in its own right, with a warning above eight degrees and a refusal to reassure you above twenty.
+
+## Units
+
+Metric or imperial, from the selector in the header, remembered between visits.
+
+This is a display layer and nothing more. Every measurement, every threshold, every stored value and every export stays SI, because a proof that changes its mind when you change the units is not a proof. Switching to imperial changes what is drawn on the glass and how a number you type is read back, and changes nothing else. A test asserts that the same benchmark and resection readings produce the same verdict under both systems, and that a session exported in imperial is still metres on disk.
+
+Typed length fields follow the selector: the label says which unit it wants, the value is converted into metres on the way in, and switching the selector converts what is already in the box rather than reinterpreting it.
+
+GPX elevations stay in metres because the format requires it. CSV columns stay in metres and say so in their headers.
 
 ## Field proof
 
@@ -74,13 +84,15 @@ Every proof files its verdict with the fix, heading, screen angle and orientatio
 20. **Gyroscope scale error is absorbed, not corrected.** The fit removes a term linear in turn angle so a few percent of scale error is not blamed on the magnetometer. A single turn makes that term and a hard iron signature harder to separate, which is why two turns are asked for.
 21. **Calibration profiles are keyed on what the browser will tell us.** Camera label, resolution and zoom. Two different physical cameras that report identically would share a profile, and a lens or sensor swap under the same label would go unnoticed.
 22. **Proofs are self reported.** Station 08 judges the numbers you hand it. It has no way to know whether the landmark bearing you typed was right, or whether the benchmark you stood on was the one you think it was.
-23. **Proof 2 needs a real walk.** Below 0.8 m/s the ground track is refused, and a curved leg shows up as scatter and an inconclusive verdict rather than a wrong answer.
+23. **Units are display only, including in the proof record.** A proof filed while imperial was selected has its detail text written in feet. The judgement behind it was made in metres and would be identical either way, but the wording is frozen at the moment it was filed.
+24. **Coordinates and angles have no imperial form.** Degrees, grids and bearings are unaffected by the selector.
+25. **Proof 2 needs a real walk.** Below 0.8 m/s the ground track is refused, and a curved leg shows up as scatter and an inconclusive verdict rather than a wrong answer.
 
 ## Test state
 
-- 47 in-app assertions, available from the SELF TEST button on station 07.
-- 78 harness checks in `harness.js` covering the static audit, WCAG contrast in all four themes, the DOM, and the in-app run.
-- All green at v1.2.0.
+- 52 in-app assertions, available from the SELF TEST button on station 07.
+- 83 harness checks in `harness.js` covering the static audit, WCAG contrast in all four themes, the DOM, and the in-app run.
+- All green at v1.2.1.
 
 Run the harness with:
 
@@ -108,6 +120,8 @@ blog-draft-alidade-v1.2.md  Gears of Resistance draft, v1.2
 ```
 
 ## Changelog
+
+**v1.2.1** &middot; metric and imperial toggle in the header, remembered between visits. Distances, elevations, accuracy radii, speeds, drift plot rings, mark ranges and the camera overlay all follow it. Typed length fields are labelled in the selected unit, converted into metres on input, and converted in place when the selector moves. Storage, thresholds, proof judgements and every export stay SI, asserted both ways. 52 in-app assertions, 83 harness checks.
 
 **v1.2.0** &middot; the compass earns its place. Spin check on station 03: the gyroscope integrates turn rate, the compass is compared against it, and a six term least squares fit separates hard iron (once per revolution), soft iron (twice per revolution) and gyroscope scale error (linear in angle). The verdict files as proof 6. Traverse mode collects proof 2 pairs automatically once a second whenever the ground track is valid. Three point camera solve recovers the lens centre alongside the focal length, and proof 3 honours it. Calibration profiles stored per camera and per zoom, applied on reconnect and voided the moment the track settings move underneath them. 47 in-app assertions, 78 harness checks.
 
