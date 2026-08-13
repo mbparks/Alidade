@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<!-- ALIDADE :: alidade.html :: v1.2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>ALIDADE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0f12">
+<style>
+/* ALIDADE stylesheet. All art is inline SVG authored for this file. */
+:root{
+  --bg:#0b0f12; --panel:#141b21; --panel-2:#1b242c; --ink:#eef4f8; --ink-faint:#a9bcc8;
+  --rule:#31424f; --brass:#e8b45a; --brass-dim:#a8813c; --ok:#67d38b; --warn:#f0c04a;
+  --bad:#ff8a7a; --accent:#7fc9e8; --shadow:rgba(0,0,0,.5);
+  --f-lo:13px; --f-mid:15px; --f-big:clamp(26px,9vw,44px);
+}
+html[data-theme="day"]{
+  --bg:#efece3; --panel:#fffdf7; --panel-2:#f3efe4; --ink:#14181b; --ink-faint:#4a545d;
+  --rule:#c3bcab; --brass:#7a4f0c; --brass-dim:#8d6524; --ok:#1c6b39; --warn:#7a5600;
+  --bad:#9c2415; --accent:#0f5f7d; --shadow:rgba(0,0,0,.18);
+}
+html[data-theme="red"]{
+  --bg:#080000; --panel:#170303; --panel-2:#210505; --ink:#ffc3b4; --ink-faint:#e29383;
+  --rule:#5a1b14; --brass:#ff9c7e; --brass-dim:#c96d54; --ok:#ffb59f; --warn:#ffd0bd;
+  --bad:#ff7f68; --accent:#ffb59f; --shadow:rgba(0,0,0,.7);
+}
+html[data-theme="hc"]{
+  --bg:#000; --panel:#000; --panel-2:#0a0a0a; --ink:#fff; --ink-faint:#ededed;
+  --rule:#fff; --brass:#ffe14d; --brass-dim:#ffe14d; --ok:#7cff9a; --warn:#ffe14d;
+  --bad:#ff9c8c; --accent:#8fd8ff; --shadow:rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--f-mid);}
+body{padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:.06em}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--rule)}
+.brandrow{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.brandrow svg{flex:0 0 auto}
+.brand{font-size:18px;letter-spacing:.28em;color:var(--brass)}
+.sub{font-size:11px;color:var(--ink-faint);letter-spacing:.14em}
+.grow{flex:1 1 auto}
+nav.stations{display:flex;overflow-x:auto;gap:4px;padding:0 6px 6px;scrollbar-width:thin}
+nav.stations button{flex:0 0 auto;min-height:44px;padding:6px 10px;background:var(--panel-2);
+  color:var(--ink-faint);border:1px solid var(--rule);border-radius:3px;font:inherit;font-size:var(--f-lo);
+  letter-spacing:.08em;cursor:pointer}
+nav.stations button[aria-selected="true"]{color:var(--bg);background:var(--brass);border-color:var(--brass);font-weight:700}
+html[data-theme="hc"] nav.stations button[aria-selected="true"]{color:#000}
+main{padding:10px;max-width:820px;margin:0 auto}
+section[role="tabpanel"][hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:10px;margin:0 0 10px}
+.card>h2{font-size:var(--f-lo);letter-spacing:.2em;color:var(--brass);margin-bottom:8px}
+.rowlab{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted var(--rule)}
+.rowlab:last-child{border-bottom:0}
+.rowlab .k{color:var(--ink-faint);font-size:var(--f-lo)}
+.rowlab .v{text-align:right;word-break:break-all}
+.big{font-size:var(--f-big);color:var(--brass);line-height:1.05;letter-spacing:.02em}
+.mono{font-variant-numeric:tabular-nums}
+.raw{color:var(--ink)}
+.corrected{color:var(--accent)}
+.note{font-size:var(--f-lo);color:var(--ink-faint);line-height:1.45}
+.warnbox{border:1px solid var(--warn);color:var(--warn);padding:6px 8px;border-radius:3px;font-size:var(--f-lo);margin:8px 0}
+.badbox{border:1px solid var(--bad);color:var(--bad);padding:6px 8px;border-radius:3px;font-size:var(--f-lo);margin:8px 0}
+button,select,input,textarea{font:inherit;font-size:var(--f-lo);color:var(--ink);background:var(--panel-2);
+  border:1px solid var(--rule);border-radius:3px;padding:8px 10px;min-height:44px}
+button{cursor:pointer;letter-spacing:.06em}
+button.primary{background:var(--brass);color:#111;border-color:var(--brass);font-weight:700}
+html[data-theme="hc"] button.primary{color:#000}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.field{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.field label{font-size:var(--f-lo);color:var(--ink-faint);letter-spacing:.08em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+table{width:100%;border-collapse:collapse;font-size:var(--f-lo)}
+th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--ink-faint);font-weight:600}
+.pill{display:inline-block;padding:1px 6px;border:1px solid var(--rule);border-radius:10px;font-size:11px}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.pill.bad{color:var(--bad);border-color:var(--bad)}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+/* three norths */
+.norths{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.north{border:1px solid var(--rule);border-radius:3px;padding:6px 2px;background:var(--panel-2)}
+.north .lab{font-size:10px;letter-spacing:.1em;color:var(--ink-faint)}
+.north .val{font-size:clamp(18px,6vw,26px);color:var(--brass)}
+.north.stale .val{color:var(--ink-faint)}
+.spread{margin-top:8px;text-align:center;font-size:var(--f-lo)}
+.spread strong{font-size:20px}
+/* sight */
+.viewport{position:relative;width:100%;aspect-ratio:3/4;background:#000;border:1px solid var(--rule);
+  border-radius:4px;overflow:hidden}
+.viewport video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.viewport canvas{position:absolute;inset:0;width:100%;height:100%}
+.viewport .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:var(--ink-faint);font-size:var(--f-lo);text-align:center;padding:20px}
+.logbox{max-height:240px;overflow:auto;background:var(--panel-2);border:1px solid var(--rule);
+  border-radius:3px;padding:6px;font-size:11px;line-height:1.5;white-space:pre-wrap}
+.small{font-size:11px}
+footer.status{position:sticky;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--rule);
+  padding:6px 10px;display:flex;gap:10px;font-size:11px;color:var(--ink-faint);justify-content:space-between}
+ul.tight{margin:6px 0;padding-left:18px}
+ul.tight li{margin:3px 0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brandrow">
+    <!-- Art: alidade sight rule, original SVG authored for this file, GPL-3.0 with the app. -->
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false">
+      <circle cx="15" cy="15" r="13" fill="none" stroke="var(--brass-dim)" stroke-width="1.5"/>
+      <path d="M15 2 L15 28 M2 15 L28 15" stroke="var(--rule)" stroke-width="1"/>
+      <path d="M15 4 L18.5 15 L15 26 L11.5 15 Z" fill="var(--brass)"/>
+      <circle cx="15" cy="15" r="2" fill="var(--panel)" stroke="var(--brass)" stroke-width="1"/>
+    </svg>
+    <div>
+      <h1 class="brand">ALIDADE</h1>
+      <div class="sub"><span id="fiLabel">FI-225</span> &middot; v<span id="verLabel">1.0.0</span></div>
+    </div>
+    <span class="grow"></span>
+    <div class="field" style="margin:0">
+      <label for="themeSel" class="small">THEME</label>
+      <select id="themeSel">
+        <option value="night">Night</option>
+        <option value="day">Daylight</option>
+        <option value="red">Red</option>
+        <option value="hc">High Contrast</option>
+      </select>
+    </div>
+  </div>
+  <nav class="stations" role="tablist" aria-label="Stations">
+    <button role="tab" id="tab-fix" aria-controls="st-fix" aria-selected="true">01 FIX</button>
+    <button role="tab" id="tab-elev" aria-controls="st-elev" aria-selected="false">02 ELEVATION</button>
+    <button role="tab" id="tab-north" aria-controls="st-north" aria-selected="false">03 NORTH</button>
+    <button role="tab" id="tab-sight" aria-controls="st-sight" aria-selected="false">04 SIGHT</button>
+    <button role="tab" id="tab-marks" aria-controls="st-marks" aria-selected="false">05 MARKS</button>
+    <button role="tab" id="tab-evid" aria-controls="st-evid" aria-selected="false">06 EVIDENCE</button>
+    <button role="tab" id="tab-proof" aria-controls="st-proof" aria-selected="false">08 PROOF</button>
+    <button role="tab" id="tab-diag" aria-controls="st-diag" aria-selected="false">07 DIAGNOSTICS</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= 01 FIX ================= -->
+<section role="tabpanel" id="st-fix" aria-labelledby="tab-fix">
+  <div class="card">
+    <h2>POSITION</h2>
+    <div class="big mono" id="fixDD">no fix</div>
+    <div class="note" id="fixSource">Geolocation not started.</div>
+    <div class="btnrow">
+      <button id="btnGeoStart" class="primary">START FIX</button>
+      <button id="btnGeoStop">STOP</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>FORMATS</h2>
+    <div class="rowlab"><span class="k">DD</span><span class="v mono" id="fmtDD">-</span></div>
+    <div class="rowlab"><span class="k">DDM</span><span class="v mono" id="fmtDDM">-</span></div>
+    <div class="rowlab"><span class="k">DMS</span><span class="v mono" id="fmtDMS">-</span></div>
+    <div class="rowlab"><span class="k">UTM</span><span class="v mono" id="fmtUTM">-</span></div>
+    <div class="rowlab"><span class="k">MGRS / USNG</span><span class="v mono" id="fmtMGRS">-</span></div>
+    <div class="rowlab"><span class="k">MAIDENHEAD 6</span><span class="v mono" id="fmtGrid6">-</span></div>
+    <div class="rowlab"><span class="k">MAIDENHEAD 8</span><span class="v mono" id="fmtGrid8">-</span></div>
+    <div class="btnrow"><button id="btnCopyFix">COPY ALL FORMATS</button></div>
+  </div>
+
+  <div class="card">
+    <h2>QUALITY</h2>
+    <div class="rowlab"><span class="k">Accuracy radius</span><span class="v mono" id="qAcc">-</span></div>
+    <div class="rowlab"><span class="k">Speed</span><span class="v mono" id="qSpeed">-</span></div>
+    <div class="rowlab"><span class="k">Course over ground</span><span class="v mono" id="qCog">-</span></div>
+    <div class="rowlab"><span class="k">Fix age</span><span class="v mono" id="qAge">-</span></div>
+    <div class="rowlab"><span class="k">Satellites / DOP</span><span class="v" id="qSats">not exposed by the browser</span></div>
+    <p class="note">The browser reports one accuracy radius and nothing about the constellation. Satellite count, DOP and fix type are not available to a web page on any platform, so this instrument does not display them and does not estimate them.</p>
+  </div>
+
+  <div class="card">
+    <h2>SETTLE</h2>
+    <div class="field">
+      <label for="settleSec">Averaging interval, seconds</label>
+      <input type="number" id="settleSec" value="60" min="5" max="3600" step="5">
+    </div>
+    <div class="btnrow">
+      <button id="btnSettle" class="primary">START SETTLE</button>
+      <button id="btnSettleStop">STOP</button>
+      <button id="btnSettleAdopt">ADOPT MEAN AS MARK</button>
+    </div>
+    <div class="rowlab"><span class="k">Samples</span><span class="v mono" id="seN">0</span></div>
+    <div class="rowlab"><span class="k">Mean</span><span class="v mono" id="seMean">-</span></div>
+    <div class="rowlab"><span class="k">SD north / east</span><span class="v mono" id="seSD">-</span></div>
+    <div class="rowlab"><span class="k">Max excursion</span><span class="v mono" id="seMax">-</span></div>
+    <canvas id="driftCv" width="320" height="220" style="width:100%;height:auto;border:1px solid var(--rule);border-radius:3px;margin-top:8px"></canvas>
+    <div class="warnbox">Averaging reduces random scatter only. Multipath off a building, a truck or a hillside is a systematic bias and averaging will not remove it. A tight standard deviation is not an accurate position.</div>
+  </div>
+
+  <div class="card">
+    <h2>MANUAL FIX</h2>
+    <p class="note">Use when the browser refuses geolocation, or to work an imported session at the bench.</p>
+    <div class="grid2">
+      <div class="field"><label for="mLat">Latitude, decimal degrees</label><input id="mLat" type="text" inputmode="decimal" placeholder="39.6528"></div>
+      <div class="field"><label for="mLon">Longitude, decimal degrees</label><input id="mLon" type="text" inputmode="decimal" placeholder="-78.7625"></div>
+      <div class="field"><label for="mAlt">Altitude, metres (optional)</label><input id="mAlt" type="text" inputmode="decimal" placeholder=""></div>
+    </div>
+    <div class="btnrow"><button id="btnManualFix">SET MANUAL FIX</button></div>
+  </div>
+</section>
+
+<!-- ================= 02 ELEVATION ================= -->
+<section role="tabpanel" id="st-elev" aria-labelledby="tab-elev" hidden>
+  <div class="card">
+    <h2>RAW</h2>
+    <div class="big mono raw" id="elRaw">-</div>
+    <div class="rowlab"><span class="k">Reported altitude accuracy</span><span class="v mono" id="elAcc">-</span></div>
+    <div class="rowlab"><span class="k">Datum reported by platform</span><span class="v" id="elDatum">unknown</span></div>
+    <p class="note">This is the number the platform handed over, untouched. The vertical datum is not knowable from the browser. The Geolocation specification says altitude is height above the WGS84 ellipsoid, but platforms differ and some apply a geoid correction before you see it. Treat the label below as your assertion, not the phone's.</p>
+    <div class="field">
+      <label for="datumSel">Assert what the raw value is</label>
+      <select id="datumSel">
+        <option value="unknown">unknown, unverified</option>
+        <option value="ellipsoid">ellipsoidal height, HAE</option>
+        <option value="orthometric">orthometric height, MSL</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>CORRECTIONS</h2>
+    <div class="field">
+      <label for="geoidSep">Geoid separation N, metres (orthometric = ellipsoidal minus N)</label>
+      <input id="geoidSep" type="text" inputmode="decimal" placeholder="e.g. -32.6">
+    </div>
+    <p class="note">No geoid model is embedded, on purpose. Look up N for your site once and type it, the same way GNOMON takes declination.</p>
+    <div class="rowlab"><span class="k">Benchmark offset</span><span class="v mono" id="bmOffset">none</span></div>
+    <div class="rowlab"><span class="k">Taken</span><span class="v mono small" id="bmWhen">-</span></div>
+    <div class="field">
+      <label for="bmKnown">Known elevation at this spot, metres</label>
+      <input id="bmKnown" type="text" inputmode="decimal" placeholder="">
+    </div>
+    <div class="btnrow">
+      <button id="btnBmCapture" class="primary">CAPTURE BENCHMARK</button>
+      <button id="btnBmClear">CLEAR</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>CORRECTED</h2>
+    <div class="big mono corrected" id="elCorr">-</div>
+    <div class="rowlab"><span class="k">Raw</span><span class="v mono raw" id="elChainRaw">-</span></div>
+    <div class="rowlab"><span class="k">Geoid separation applied</span><span class="v mono" id="elChainGeoid">none</span></div>
+    <div class="rowlab"><span class="k">Benchmark offset applied</span><span class="v mono" id="elChainBm">none</span></div>
+    <div class="rowlab"><span class="k">Label</span><span class="v" id="elChainLabel">-</span></div>
+    <div class="warnbox">There is no barometer available to a web page. Every number on this station comes from the GNSS vertical solution, which is the weakest axis of a consumer fix, commonly two to three times worse than the horizontal radius shown on station 01.</div>
+  </div>
+</section>
+
+<!-- ================= 03 NORTH ================= -->
+<section role="tabpanel" id="st-north" aria-labelledby="tab-north" hidden>
+  <div class="card">
+    <h2>THREE NORTHS</h2>
+    <div class="norths">
+      <div class="north" id="nMagBox"><div class="lab">MAGNETOMETER</div><div class="val mono" id="nMag">-</div><div class="small" id="nMagSrc">no sensor</div></div>
+      <div class="north" id="nCogBox"><div class="lab">COURSE, GNSS</div><div class="val mono" id="nCog">-</div><div class="small" id="nCogSrc">below speed gate</div></div>
+      <div class="north" id="nTrueBox"><div class="lab">TRUE, CORRECTED</div><div class="val mono" id="nTrue">-</div><div class="small" id="nTrueSrc">no declination</div></div>
+    </div>
+    <div class="spread">
+      disagreement, magnetometer against course: <strong class="mono" id="nSpread">-</strong>
+    </div>
+    <p class="note">These are three independent answers, not three views of one answer. This instrument never averages them and never picks one for you. A magnetometer sitting next to a truck body, a panel, a gate or a battery will read confidently wrong, and the browser cannot detect hard iron interference. A quiet disagreement between these three boxes is the only warning you get, so the disagreement is treated as a reading in its own right.</p>
+    <div id="spreadFlag"></div>
+  </div>
+
+  <div class="card">
+    <h2>SENSOR</h2>
+    <div class="btnrow">
+      <button id="btnOrientStart" class="primary">ENABLE ORIENTATION</button>
+    </div>
+    <div class="rowlab"><span class="k">Event source</span><span class="v" id="oSrc">-</span></div>
+    <div class="rowlab"><span class="k">Absolute frame</span><span class="v" id="oAbs">-</span></div>
+    <div class="rowlab"><span class="k">Platform accuracy</span><span class="v mono" id="oAccP">not reported</span></div>
+    <div class="rowlab"><span class="k">alpha / beta / gamma</span><span class="v mono" id="oRaw">-</span></div>
+    <div class="rowlab"><span class="k">Screen angle</span><span class="v mono" id="oScreen">0</span></div>
+    <div class="rowlab"><span class="k">Sample rate</span><span class="v mono" id="oRate">-</span></div>
+    <div id="calibFlag"></div>
+    <p class="note">Heading is taken from the full orientation matrix, not from alpha alone, so it does not need a separate tilt correction and does not depend on screen rotation. When the device is held upright the heading is read from the camera axis, when it is held flat the heading is read from the top edge of the device.</p>
+  </div>
+
+  <div class="card">
+    <h2>SPIN CHECK</h2>
+    <p class="note">Addresses limitation 4. The browser gives a heading, not a field vector, so hard iron cannot be seen directly. The gyroscope can see it indirectly: it measures turn rate and knows nothing about magnetism, so any place the compass disagrees with the integrated turn is a place the field is bent. Hard iron shows up once per revolution, soft iron twice.</p>
+    <ol class="tight small">
+      <li>Lay the phone flat, screen up, on a level non magnetic surface. A wooden bench, not a tailgate.</li>
+      <li>Tap START, then rotate it steadily through at least two full turns over about thirty seconds.</li>
+      <li>Tap STOP. Two turns lets the fit separate a gyroscope scale error, which is linear in angle, from real distortion, which repeats every turn.</li>
+    </ol>
+    <div class="btnrow">
+      <button id="btnMotion">ENABLE MOTION</button>
+      <button id="btnSpinStart" class="primary">START</button>
+      <button id="btnSpinStop">STOP</button>
+    </div>
+    <div class="rowlab"><span class="k">Samples</span><span class="v mono" id="spN">0</span></div>
+    <div class="rowlab"><span class="k">Turn covered</span><span class="v mono" id="spCov">0°</span></div>
+    <div class="rowlab"><span class="k">Gyroscope</span><span class="v mono" id="spGyro">no motion events</span></div>
+    <canvas id="spinCv" width="320" height="180" style="width:100%;height:auto;border:1px solid var(--rule);border-radius:3px;margin-top:8px"></canvas>
+    <div id="spOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>TRAVERSE</h2>
+    <p class="note">Proof 2 by hand takes a tap per sample. Traverse takes them for you, once a second, every time the ground track is valid, and feeds the same judgement on station 08. Walk a straight leg with it running.</p>
+    <div class="btnrow">
+      <button id="btnTravStart" class="primary">START TRAVERSE</button>
+      <button id="btnTravStop">STOP</button>
+    </div>
+    <div class="rowlab"><span class="k">Pairs collected</span><span class="v mono" id="tvN">0</span></div>
+    <div class="rowlab"><span class="k">Bias, compass against ground track</span><span class="v mono" id="tvBias">-</span></div>
+    <div id="tvOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>DECLINATION</h2>
+    <div class="grid2">
+      <div class="field"><label for="declVal">Magnetic declination, degrees east positive</label><input id="declVal" type="text" inputmode="decimal" placeholder="-9.8"></div>
+      <div class="field"><label for="declDate">Date looked up</label><input id="declDate" type="date"></div>
+    </div>
+    <div class="field">
+      <label for="platTrue"><input type="checkbox" id="platTrue" style="min-height:24px;width:auto"> Platform compass already reads true north, do not add declination</label>
+    </div>
+    <p class="note">Leave that box alone until proof 2 on station 08 tells you which way this phone behaves. Setting it by guess is how you end up a full declination out with no symptom.</p>
+    <p class="note">No magnetic model is embedded, matching GNOMON. Declination drifts, so the date you looked it up is stored with the value and travels in the export. On iOS the platform compass may already be corrected to true north, which is exactly the ambiguity the three boxes above exist to expose.</p>
+  </div>
+</section>
+
+<!-- ================= 04 SIGHT ================= -->
+<section role="tabpanel" id="st-sight" aria-labelledby="tab-sight" hidden>
+  <div class="card">
+    <h2>SIGHT</h2>
+    <div class="viewport" id="viewport">
+      <video id="cam" playsinline muted autoplay></video>
+      <canvas id="overlay" width="720" height="960"></canvas>
+      <div class="empty" id="camEmpty">Camera not started. The overlay still draws from the current heading, so the tape and marks can be checked without a camera.</div>
+    </div>
+    <div class="btnrow">
+      <button id="btnCamStart" class="primary">START CAMERA</button>
+      <button id="btnCamStop">STOP</button>
+      <button id="btnShoot">SHOOT BEARING</button>
+      <button id="btnCapture">CAPTURE SIGHTING</button>
+    </div>
+    <div class="rowlab"><span class="k">Camera axis bearing</span><span class="v mono" id="sBear">-</span></div>
+    <div class="rowlab"><span class="k">Vertical angle</span><span class="v mono" id="sElev">-</span></div>
+    <div class="rowlab"><span class="k">Roll</span><span class="v mono" id="sRoll">-</span></div>
+    <div class="rowlab"><span class="k">Screen angle</span><span class="v mono" id="sScreen">0°</span></div>
+  </div>
+
+  <div class="card">
+    <h2>FIELD OF VIEW</h2>
+    <div id="fovState" class="badbox">Uncalibrated. The browser does not expose camera field of view, so the tape is drawn in the uncalibrated style and every bearing read off the tape away from the reticle is a guess.</div>
+    <div class="field">
+      <label for="fovType">Horizontal field of view, degrees (type it if you know it)</label>
+      <input id="fovType" type="text" inputmode="decimal" placeholder="e.g. 65">
+    </div>
+    <div class="btnrow"><button id="btnFovType">APPLY TYPED FOV</button><button id="btnFovClear">CLEAR</button></div>
+    <h3 class="note" style="margin-top:12px">Two point solve</h3>
+    <p class="note">Aim so a landmark of known bearing sits under the reticle, tap CAPTURE POINT, then repeat for a second landmark at a clearly different bearing. Field of view and the reticle offset are solved together.</p>
+    <div class="grid2">
+      <div class="field"><label for="fovBear">Known true bearing of the landmark now under the reticle</label><input id="fovBear" type="text" inputmode="decimal"></div>
+      <div class="field"><label for="fovX">Landmark screen position, 0 left to 1 right</label><input id="fovX" type="range" min="0" max="1" step="0.005" value="0.5" style="min-height:44px"></div>
+    </div>
+    <div class="btnrow">
+      <button id="btnFovPoint">CAPTURE POINT</button>
+      <button id="btnFovSolve" class="primary">SOLVE TWO POINT</button>
+      <button id="btnFovSolve3">SOLVE THREE POINT</button>
+    </div>
+    <p class="note">Two points recover the focal length and assume the camera axis sits dead centre. Three points recover the lens centre as well, which is what a cropped or off centre sensor breaks. Capture a third point well to the other side of the frame and use the three point solve.</p>
+    <div id="fovPoints" class="small"></div>
+    <div class="rowlab"><span class="k">Lens centre</span><span class="v mono" id="fovCx">assumed centred</span></div>
+    <h3 class="note" style="margin-top:12px">Calibration profiles</h3>
+    <p class="note">A solved field of view belongs to one camera at one zoom. Profiles are stored against the camera label and the track settings, applied automatically when that camera comes back, and voided the moment the settings change under them.</p>
+    <div class="rowlab"><span class="k">This camera</span><span class="v mono small" id="fovSig">no camera</span></div>
+    <table><thead><tr><th>Camera</th><th>FOV</th><th>Centre</th><th></th></tr></thead><tbody id="profRows"></tbody></table>
+  </div>
+</section>
+
+<!-- ================= 05 MARKS ================= -->
+<section role="tabpanel" id="st-marks" aria-labelledby="tab-marks" hidden>
+  <div class="card">
+    <h2>NEW MARK</h2>
+    <div class="field"><label for="markName">Name</label><input id="markName" type="text" placeholder="gate post"></div>
+    <div class="field"><label for="markNote">Note</label><textarea id="markNote" rows="2"></textarea></div>
+    <div class="btnrow"><button id="btnMark" class="primary">MARK CURRENT FIX</button></div>
+  </div>
+  <div class="card">
+    <h2>MARKS</h2>
+    <div class="btnrow"><button id="btnShowArchived">SHOW ARCHIVED</button></div>
+    <table><thead><tr><th>Name</th><th>Bearing</th><th>Range</th><th>Vert</th><th></th></tr></thead>
+    <tbody id="markRows"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>RAYS AND RESECTION</h2>
+    <p class="note">A ray is a bearing shot from a known fix. Two rays taken from two separated positions cross on the object you cannot stand on. The crossing is only as good as the angle between them, so the quality figure falls away as the rays approach parallel and the fix is refused outright below the cut.</p>
+    <table><thead><tr><th>#</th><th>From</th><th>Bearing</th><th>Use</th></tr></thead>
+    <tbody id="rayRows"></tbody></table>
+    <div class="btnrow"><button id="btnResect" class="primary">RESECT SELECTED PAIR</button><button id="btnRayClear">CLEAR RAYS</button></div>
+    <div id="resectOut"></div>
+  </div>
+</section>
+
+<!-- ================= 06 EVIDENCE ================= -->
+<section role="tabpanel" id="st-evid" aria-labelledby="tab-evid" hidden>
+  <div class="card">
+    <h2>SIGHTINGS</h2>
+    <table><thead><tr><th>Time</th><th>Bearing</th><th>Fix</th><th></th></tr></thead><tbody id="sightRows"></tbody></table>
+    <p class="note">A sighting records the frame with the overlay burned in, the raw fix, the accuracy radius, all three headings, the field of view in force and every correction that was applied at that instant. Images are held for this session only and are not written into the session file.</p>
+  </div>
+  <div class="card">
+    <h2>EXPORT</h2>
+    <div class="btnrow">
+      <button id="btnExpJson" class="primary">SESSION JSON</button>
+      <button id="btnExpGpx">GPX</button>
+      <button id="btnExpCsv">CSV</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>IMPORT</h2>
+    <div class="field"><label for="impFile">Session JSON</label><input type="file" id="impFile" accept="application/json,.json"></div>
+    <div id="impOut"></div>
+    <p class="note">Imported files are validated against the schema and every value is rendered as inert text. Anything that fails validation is refused loudly and nothing is merged.</p>
+  </div>
+</section>
+
+
+<!-- ================= 08 PROOF ================= -->
+<section role="tabpanel" id="st-proof" aria-labelledby="tab-proof" hidden>
+  <div class="card">
+    <h2>FIELD PROOF</h2>
+    <p class="note">Five procedures that answer the questions the code cannot answer about itself. Each one names the known limitation it addresses, tells you what to do, judges the reading against a stated threshold, and files the result with the fix and heading that were live at the time. A limitation stays in the README until its proof is run and passes here.</p>
+    <div class="rowlab"><span class="k">Proofs recorded</span><span class="v mono" id="prCount">0</span></div>
+    <div class="btnrow"><button id="btnPrClear">CLEAR RECORD</button></div>
+  </div>
+
+  <div class="card">
+    <h2>PROOF 1, LANDSCAPE HOLD</h2>
+    <p class="note">Addresses limitation 11. Screen rotation is handled by reading the camera axis rather than by a compensation term. That should make orientation irrelevant. Prove it.</p>
+    <ol class="tight small">
+      <li>Pick a landmark far enough off that walking a few metres does not move its bearing.</li>
+      <li>Portrait: put the reticle on it, tap CAPTURE PORTRAIT.</li>
+      <li>Turn the phone to landscape, same landmark under the reticle, tap CAPTURE LANDSCAPE.</li>
+      <li>Type the known bearing if you have one, from a map or a second instrument.</li>
+    </ol>
+    <div class="grid2">
+      <div class="field"><label for="p1Port">Portrait reading, degrees</label><input id="p1Port" type="text" inputmode="decimal"></div>
+      <div class="field"><label for="p1Land">Landscape reading, degrees</label><input id="p1Land" type="text" inputmode="decimal"></div>
+      <div class="field"><label for="p1Known">Known bearing, degrees (optional)</label><input id="p1Known" type="text" inputmode="decimal"></div>
+    </div>
+    <div class="btnrow">
+      <button id="btnP1Port">CAPTURE PORTRAIT</button>
+      <button id="btnP1Land">CAPTURE LANDSCAPE</button>
+      <button id="btnP1Run" class="primary">JUDGE</button>
+    </div>
+    <div id="p1Out"></div>
+  </div>
+
+  <div class="card">
+    <h2>PROOF 2, DECLINATION TRAP</h2>
+    <p class="note">Addresses limitation 5, the one that can put you a full declination out with no symptom. The GNSS course over ground is referenced to true north and knows nothing about magnetism, so it settles whether this platform hands you a magnetic heading or one already corrected to true.</p>
+    <ol class="tight small">
+      <li>Enter the declination for this site on station 03 first. Below three degrees the two cases are not separable and this proof will say so.</li>
+      <li>Walk a straight leg at better than 0.8 m/s, phone held the way you would sight with it, pointing along the walk.</li>
+      <li>Tap CAPTURE PAIR at least three times along the leg. Each tap stores the compass and the ground track together.</li>
+    </ol>
+    <div class="rowlab"><span class="k">Pairs captured</span><span class="v mono" id="p2N">0</span></div>
+    <div class="rowlab"><span class="k">Running bias</span><span class="v mono" id="p2Bias">-</span></div>
+    <div class="btnrow">
+      <button id="btnP2Cap">CAPTURE PAIR</button>
+      <button id="btnP2Reset">RESET PAIRS</button>
+      <button id="btnP2Run" class="primary">JUDGE</button>
+    </div>
+    <div id="p2Out"></div>
+  </div>
+
+  <div class="card">
+    <h2>PROOF 3, FIELD OF VIEW ON GLASS</h2>
+    <p class="note">Addresses limitation 9. Solving the field of view from two landmarks proves the arithmetic. A third landmark, not used in the solve, proves the lens.</p>
+    <ol class="tight small">
+      <li>Solve or type the field of view on station 04 first.</li>
+      <li>Aim so a third landmark of known bearing sits somewhere off centre in the frame, not under the reticle.</li>
+      <li>Slide the marker to where it sits across the frame, type its known bearing, tap JUDGE.</li>
+    </ol>
+    <div class="grid2">
+      <div class="field"><label for="p3Known">Known bearing of the third landmark</label><input id="p3Known" type="text" inputmode="decimal"></div>
+      <div class="field"><label for="p3X">Where it sits, 0 left to 1 right</label><input id="p3X" type="range" min="0" max="1" step="0.005" value="0.75" style="min-height:44px"></div>
+    </div>
+    <div class="btnrow"><button id="btnP3Run" class="primary">JUDGE</button></div>
+    <div id="p3Out"></div>
+  </div>
+
+  <div class="card">
+    <h2>PROOF 4, BENCHMARK TIE</h2>
+    <p class="note">Addresses limitation 2. Standing on a published elevation with a published geoid separation is the only way a web page can find out which vertical datum the platform is handing over.</p>
+    <ol class="tight small">
+      <li>Stand on a benchmark, a survey disc, or any point with a published orthometric elevation.</li>
+      <li>Let the fix settle on station 01 first. A wandering vertical solution will make this inconclusive.</li>
+      <li>Type the published elevation and the published geoid separation for the site, then tap JUDGE.</li>
+    </ol>
+    <div class="grid2">
+      <div class="field"><label for="p4Known">Published orthometric elevation, metres</label><input id="p4Known" type="text" inputmode="decimal"></div>
+      <div class="field"><label for="p4N">Published geoid separation N, metres</label><input id="p4N" type="text" inputmode="decimal" placeholder="e.g. -32.6"></div>
+    </div>
+    <div class="rowlab"><span class="k">Raw altitude now</span><span class="v mono" id="p4Raw">-</span></div>
+    <div class="btnrow"><button id="btnP4Run" class="primary">JUDGE</button></div>
+    <div id="p4Out"></div>
+  </div>
+
+  <div class="card">
+    <h2>PROOF 5, BASELINE RESECTION</h2>
+    <p class="note">Addresses limitation 12. Two rays at a target whose coordinates are already published turns the resection from arithmetic into a measurement.</p>
+    <ol class="tight small">
+      <li>Pick a target with published coordinates: a tower, a tank, a mapped corner.</li>
+      <li>Shoot it from one end of a baseline on station 04, walk the baseline, shoot it again.</li>
+      <li>Select exactly those two rays on station 05, type the published coordinates here, tap JUDGE.</li>
+    </ol>
+    <div class="grid2">
+      <div class="field"><label for="p5Lat">Published latitude</label><input id="p5Lat" type="text" inputmode="decimal"></div>
+      <div class="field"><label for="p5Lon">Published longitude</label><input id="p5Lon" type="text" inputmode="decimal"></div>
+    </div>
+    <div class="btnrow"><button id="btnP5Run" class="primary">JUDGE</button></div>
+    <div id="p5Out"></div>
+  </div>
+
+  <div class="card">
+    <h2>RECORD</h2>
+    <table><thead><tr><th>Time</th><th>Proof</th><th>Verdict</th><th>Detail</th></tr></thead><tbody id="prRows"></tbody></table>
+    <p class="note">Proofs travel in the session export. They are self reported: the instrument judges the numbers you gave it against a stated threshold, and it cannot tell whether you really stood on the benchmark.</p>
+  </div>
+</section>
+
+<!-- ================= 07 DIAGNOSTICS ================= -->
+<section role="tabpanel" id="st-diag" aria-labelledby="tab-diag" hidden>
+  <div class="card">
+    <h2>CAPABILITY MATRIX</h2>
+    <table><thead><tr><th>Capability</th><th>State</th><th>Detail</th></tr></thead><tbody id="capRows"></tbody></table>
+    <div class="btnrow"><button id="btnCapRefresh">REFRESH</button></div>
+    <p class="note">Sensors need a secure context. A page opened straight from disk is treated inconsistently across mobile browsers, so this table reports what this browser actually granted rather than what the specification promises. Every station falls back to manual entry or session replay, so the instrument still does honest work from disk with no sensors at all.</p>
+  </div>
+  <div class="card">
+    <h2>SELF TEST</h2>
+    <div class="btnrow"><button id="btnSelfTest" class="primary">RUN SELF TEST</button></div>
+    <div id="stSummary"></div>
+    <div class="logbox" id="stOut" hidden></div>
+  </div>
+  <div class="card">
+    <h2>LOG</h2>
+    <div class="btnrow">
+      <button id="btnDebug">DEBUG LOGGING: OFF</button>
+      <button id="btnLogClear">CLEAR</button>
+    </div>
+    <div class="logbox" id="logOut"></div>
+  </div>
+  <div class="card">
+    <h2>ABOUT</h2>
+    <div class="rowlab"><span class="k">Instrument</span><span class="v">ALIDADE, FI-225</span></div>
+    <div class="rowlab"><span class="k">Version</span><span class="v mono" id="aboutVer">1.0.0</span></div>
+    <div class="rowlab"><span class="k">Licence</span><span class="v">GPL-3.0</span></div>
+    <div class="rowlab"><span class="k">Vendored libraries</span><span class="v">none</span></div>
+    <div class="rowlab"><span class="k">Embedded assets</span><span class="v">2 inline SVG, budget 8 KB</span></div>
+    <p class="note">Built for Green Shoe Garage. Runs from disk, holds no secrets, and makes no network request of any kind. Coordinate conversions, the orientation matrix, the field of view solve and the resection are all worked in this file.</p>
+    <p class="note">Feedback: <a href="https://github.com/mbparks" rel="noopener">github.com/mbparks</a>. Support: <a href="https://buymeacoffee.com/mbparks" rel="noopener">buymeacoffee.com/mbparks</a>.</p>
+    <div id="pwaBox"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="status">
+  <span id="stFix">FIX: none</span>
+  <span id="stHead">HDG: none</span>
+  <span id="stCtx">CTX: -</span>
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   ALIDADE :: core
+   ============================================================ */
+var APP = { name:"ALIDADE", fi:"FI-225", version:"1.2.0" };
+
+var S = {
+  fix:null, fixSource:"none", fixT:0,
+  settle:{on:false, samples:[], t0:0, secs:60},
+  elev:{datum:"unknown", geoid:null, bm:null},
+  north:{o:null, oSrc:"none", oAbs:false, oAcc:null, rate:0, lastT:0, cnt:0,
+         decl:null, declDate:"", screen:0, platformTrue:false},
+  cam:{stream:null, on:false, f:null, cx:0.5, fovDeg:null, fovSrc:"none", pts:[], sig:null, track:null},
+  marks:[], rays:[], sightings:[], proofs:[], p2pairs:[],
+  spin:{on:false, samples:[], gyroCum:0, lastT:0, seen:false, result:null},
+  trav:{on:false, lastT:0},
+  camProfiles:{},
+  showArchived:false, debug:false, theme:"night",
+  log:[]
+};
+
+var STORE_KEY = "alidade.session.v1";
+var D = Math.PI/180, R2D = 180/Math.PI;
+
+/* ---------- log ---------- */
+function log(msg, force){
+  var line = new Date().toISOString().slice(11,19) + "  " + msg;
+  S.log.push(line);
+  if (S.log.length > 400) S.log.shift();
+  if (S.debug || force) renderLog();
+}
+function renderLog(){
+  var el = document.getElementById("logOut");
+  if (el) el.textContent = S.log.slice(-200).join("\n");
+}
+
+/* ---------- angles ---------- */
+function norm360(a){ a = a % 360; return a < 0 ? a + 360 : a; }
+function norm180(a){ a = norm360(a); return a > 180 ? a - 360 : a; }
+function angDiff(a,b){ return Math.abs(norm180(a-b)); }
+
+/* ---------- coordinate formats ---------- */
+function fmtDD(lat,lon,dp){
+  dp = dp===undefined ? 6 : dp;
+  return lat.toFixed(dp) + ", " + lon.toFixed(dp);
+}
+function ddm(v, isLat){
+  var h = isLat ? (v<0?"S":"N") : (v<0?"W":"E");
+  var a = Math.abs(v), d = Math.floor(a), m = (a-d)*60;
+  return h + " " + String(d).padStart(isLat?2:3,"0") + "\u00b0 " + m.toFixed(4).padStart(7,"0") + "'";
+}
+function dms(v, isLat){
+  var h = isLat ? (v<0?"S":"N") : (v<0?"W":"E");
+  var a = Math.abs(v), d = Math.floor(a), mf = (a-d)*60, m = Math.floor(mf), s = (mf-m)*60;
+  if (s >= 59.9995){ s = 0; m += 1; }
+  if (m >= 60){ m = 0; d += 1; }
+  return h + " " + String(d).padStart(isLat?2:3,"0") + "\u00b0 " + String(m).padStart(2,"0") + "' " + s.toFixed(2).padStart(5,"0") + '"';
+}
+function parseDMSish(txt){
+  /* accepts decimal degrees only, deliberately: one input format, no guessing */
+  var v = parseFloat(String(txt).trim());
+  return isFinite(v) ? v : null;
+}
+
+/* ---------- WGS84 UTM ---------- */
+var WGS = { a:6378137.0, f:1/298.257223563 };
+WGS.e2 = WGS.f*(2-WGS.f);
+WGS.ep2 = WGS.e2/(1-WGS.e2);
+var K0 = 0.9996;
+
+function utmZone(lat, lon){
+  var z = Math.floor((norm180(lon)+180)/6) + 1;
+  if (lat >= 56 && lat < 64 && lon >= 3 && lon < 12) z = 32;
+  if (lat >= 72 && lat < 84){
+    if (lon >= 0  && lon < 9)  z = 31;
+    else if (lon >= 9  && lon < 21) z = 33;
+    else if (lon >= 21 && lon < 33) z = 35;
+    else if (lon >= 33 && lon < 42) z = 37;
+  }
+  return z;
+}
+var BANDS = "CDEFGHJKLMNPQRSTUVWX";
+function latBand(lat){
+  if (lat < -80 || lat > 84) return null;
+  if (lat >= 72) return "X";
+  var i = Math.floor((lat + 80)/8);
+  if (i < 0) i = 0; if (i > 19) i = 19;
+  return BANDS.charAt(i);
+}
+function toUTM(lat, lon){
+  if (lat < -80 || lat > 84) return null;
+  var zone = utmZone(lat, lon);
+  var lon0 = (zone-1)*6 - 180 + 3;
+  var p = lat*D, l = norm180(lon - lon0)*D;
+  var sp = Math.sin(p), cp = Math.cos(p), tp = Math.tan(p);
+  var N = WGS.a/Math.sqrt(1 - WGS.e2*sp*sp);
+  var T = tp*tp, C = WGS.ep2*cp*cp, A = cp*l;
+  var e2 = WGS.e2;
+  var M = WGS.a*((1 - e2/4 - 3*e2*e2/64 - 5*e2*e2*e2/256)*p
+        - (3*e2/8 + 3*e2*e2/32 + 45*e2*e2*e2/1024)*Math.sin(2*p)
+        + (15*e2*e2/256 + 45*e2*e2*e2/1024)*Math.sin(4*p)
+        - (35*e2*e2*e2/3072)*Math.sin(6*p));
+  var A2=A*A, A3=A2*A, A4=A3*A, A5=A4*A, A6=A5*A;
+  var E = K0*N*(A + (1-T+C)*A3/6 + (5-18*T+T*T+72*C-58*WGS.ep2)*A5/120) + 500000;
+  var Nn = K0*(M + N*tp*(A2/2 + (5-T+9*C+4*C*C)*A4/24 + (61-58*T+T*T+600*C-330*WGS.ep2)*A6/720));
+  if (lat < 0) Nn += 10000000;
+  return { zone:zone, band:latBand(lat), hemi: lat<0?"S":"N", easting:E, northing:Nn };
+}
+function fromUTM(zone, hemi, E, Nn){
+  var lon0 = (zone-1)*6 - 180 + 3;
+  var x = E - 500000, y = (hemi === "S") ? Nn - 10000000 : Nn;
+  var e2 = WGS.e2, a = WGS.a;
+  var e1 = (1 - Math.sqrt(1-e2))/(1 + Math.sqrt(1-e2));
+  var M = y/K0;
+  var mu = M/(a*(1 - e2/4 - 3*e2*e2/64 - 5*e2*e2*e2/256));
+  var p1 = mu + (3*e1/2 - 27*e1*e1*e1/32)*Math.sin(2*mu)
+              + (21*e1*e1/16 - 55*Math.pow(e1,4)/32)*Math.sin(4*mu)
+              + (151*e1*e1*e1/96)*Math.sin(6*mu)
+              + (1097*Math.pow(e1,4)/512)*Math.sin(8*mu);
+  var sp = Math.sin(p1), cp = Math.cos(p1), tp = Math.tan(p1);
+  var C1 = WGS.ep2*cp*cp, T1 = tp*tp;
+  var N1 = a/Math.sqrt(1 - e2*sp*sp);
+  var Rr = a*(1-e2)/Math.pow(1 - e2*sp*sp, 1.5);
+  var Dd = x/(N1*K0);
+  var D2=Dd*Dd, D3=D2*Dd, D4=D3*Dd, D5=D4*Dd, D6=D5*Dd;
+  var lat = p1 - (N1*tp/Rr)*(D2/2 - (5+3*T1+10*C1-4*C1*C1-9*WGS.ep2)*D4/24
+          + (61+90*T1+298*C1+45*T1*T1-252*WGS.ep2-3*C1*C1)*D6/720);
+  var lon = (Dd - (1+2*T1+C1)*D3/6 + (5-2*C1+28*T1-3*C1*C1+8*WGS.ep2+24*T1*T1)*D5/120)/cp;
+  return { lat: lat*R2D, lon: lon0 + lon*R2D };
+}
+
+/* ---------- MGRS / USNG (WGS84 AA scheme) ---------- */
+var COL_SETS = ["STUVWXYZ","ABCDEFGH","JKLMNPQR"];
+var ROW_LETTERS = "ABCDEFGHJKLMNPQRSTUV";
+function toMGRS(lat, lon, digits){
+  digits = digits || 5;
+  var u = toUTM(lat, lon);
+  if (!u || !u.band) return null;
+  var set = COL_SETS[u.zone % 3];
+  var colIdx = Math.floor(u.easting/100000) - 1;
+  if (colIdx < 0 || colIdx > 7) return null;
+  var col = set.charAt(colIdx);
+  var rowIdx = Math.floor(u.northing/100000) % 20;
+  if (u.zone % 2 === 0) rowIdx = (rowIdx + 5) % 20;
+  var row = ROW_LETTERS.charAt(rowIdx);
+  var pow = Math.pow(10, 5-digits);
+  var e = Math.floor((u.easting % 100000)/pow);
+  var n = Math.floor((u.northing % 100000)/pow);
+  return u.zone + u.band + " " + col + row + " " +
+         String(e).padStart(digits,"0") + " " + String(n).padStart(digits,"0");
+}
+
+/* ---------- Maidenhead ---------- */
+function toGrid(lat, lon, chars){
+  chars = chars || 6;
+  var l = lon + 180, b = lat + 90;
+  if (l < 0 || l >= 360 || b < 0 || b >= 180) return null;
+  var out = "";
+  out += String.fromCharCode(65 + Math.floor(l/20)) + String.fromCharCode(65 + Math.floor(b/10));
+  l = l % 20; b = b % 10;
+  if (chars >= 4) out += String(Math.floor(l/2)) + String(Math.floor(b));
+  l = l % 2; b = b % 1;
+  if (chars >= 6){
+    out += String.fromCharCode(97 + Math.floor(l*12)) + String.fromCharCode(97 + Math.floor(b*24));
+    l -= Math.floor(l*12)/12; b -= Math.floor(b*24)/24;
+  }
+  if (chars >= 8) out += String(Math.floor(l*120)) + String(Math.floor(b*240));
+  return out;
+}
+
+/* ---------- geodesy ---------- */
+var R_EARTH = 6371008.8;
+function haversine(lat1,lon1,lat2,lon2){
+  var p1 = lat1*D, p2 = lat2*D, dp = (lat2-lat1)*D, dl = (lon2-lon1)*D;
+  var a = Math.sin(dp/2)*Math.sin(dp/2) + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+  return 2*R_EARTH*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function metresPerDeg(lat){
+  /* one local plane for the whole instrument, spherical so it agrees with
+     haversine and initialBearing rather than fighting them by 0.15 percent */
+  var k = R_EARTH*D;
+  return { lat:k, lon:k*Math.cos(lat*D) };
+}
+function initialBearing(lat1,lon1,lat2,lon2){
+  var p1 = lat1*D, p2 = lat2*D, dl = (lon2-lon1)*D;
+  var y = Math.sin(dl)*Math.cos(p2);
+  var x = Math.cos(p1)*Math.sin(p2) - Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
+  return norm360(Math.atan2(y,x)*R2D);
+}
+
+/* ---------- orientation matrix ---------- */
+function orientVectors(alpha, beta, gamma){
+  var cA=Math.cos(alpha*D), sA=Math.sin(alpha*D);
+  var cB=Math.cos(beta*D),  sB=Math.sin(beta*D);
+  var cG=Math.cos(gamma*D), sG=Math.sin(gamma*D);
+  /* W3C device to world (X east, Y north, Z up), intrinsic Z-X'-Y'' */
+  var r = [
+    [ cA*cG - sA*sB*sG, -cB*sA, cA*sG + cG*sA*sB ],
+    [ cG*sA + cA*sB*sG,  cA*cB, sA*sG - cA*cG*sB ],
+    [ -cB*sG,            sB,    cB*cG            ]
+  ];
+  return {
+    m: r,
+    cam:  [ -r[0][2], -r[1][2], -r[2][2] ],   /* rear camera looks along device -Z */
+    top:  [  r[0][1],  r[1][1],  r[2][1] ],   /* device +Y, the top edge */
+    right:[  r[0][0],  r[1][0],  r[2][0] ],
+    upDev:[  r[2][0],  r[2][1],  r[2][2] ]    /* world up expressed in the device frame */
+  };
+}
+function azOf(v){ return norm360(Math.atan2(v[0], v[1])*R2D); }
+function elOf(v){ var n = Math.hypot(v[0],v[1],v[2]); return n ? Math.asin(v[2]/n)*R2D : 0; }
+function headingFrom(alpha,beta,gamma){
+  var o = orientVectors(alpha,beta,gamma);
+  /* use whichever reference vector is the more horizontal, so the reading survives tilt */
+  var useCam = Math.abs(o.cam[2]) <= Math.abs(o.top[2]);
+  var v = useCam ? o.cam : o.top;
+  return { heading: azOf(v), via: useCam ? "camera axis" : "device top",
+           camAz: azOf(o.cam), camEl: elOf(o.cam),
+           roll: Math.atan2(o.upDev[0], o.upDev[1])*R2D };
+}
+
+/* ---------- field of view solve ---------- */
+function solveFocal(u1, u2, deltaDeg){
+  /* u in normalised half-widths from image centre. delta = bearing1 - bearing2 */
+  var target = norm180(deltaDeg)*D;
+  if (Math.abs(target) < 0.5*D) return null;
+  if (Math.abs(u1-u2) < 1e-6) return null;
+  if (Math.sign(target) !== Math.sign(u1-u2)) return null;
+  var g = function(f){ return Math.atan(u1/f) - Math.atan(u2/f); };
+  var lo = 1e-4, hi = 1e4;
+  if (Math.abs(g(lo)) < Math.abs(target)) return null;
+  for (var i=0;i<200;i++){
+    var mid = Math.sqrt(lo*hi);
+    if (Math.abs(g(mid)) > Math.abs(target)) lo = mid; else hi = mid;
+  }
+  var f = Math.sqrt(lo*hi);
+  return { f:f, fovDeg: 2*Math.atan(1/f)*R2D };
+}
+function fovToFocal(fovDeg){ return 1/Math.tan(fovDeg/2*D); }
+
+
+/* ---------- small dense least squares, normal equations with partial pivoting ---------- */
+function lstsq(A, y){
+  var n = A[0].length, m = A.length, i, j, k;
+  var M = [];
+  for (i=0;i<n;i++){
+    M[i] = [];
+    for (j=0;j<n;j++){ var sum=0; for (k=0;k<m;k++) sum += A[k][i]*A[k][j]; M[i][j] = sum; }
+    var sy=0; for (k=0;k<m;k++) sy += A[k][i]*y[k];
+    M[i][n] = sy;
+  }
+  for (i=0;i<n;i++){
+    var piv = i;
+    for (j=i+1;j<n;j++) if (Math.abs(M[j][i]) > Math.abs(M[piv][i])) piv = j;
+    if (Math.abs(M[piv][i]) < 1e-12) return null;
+    var t = M[i]; M[i] = M[piv]; M[piv] = t;
+    for (j=i+1;j<n;j++){
+      var f = M[j][i]/M[i][i];
+      for (k=i;k<=n;k++) M[j][k] -= f*M[i][k];
+    }
+  }
+  var x = new Array(n);
+  for (i=n-1;i>=0;i--){
+    var acc = M[i][n];
+    for (j=i+1;j<n;j++) acc -= M[i][j]*x[j];
+    x[i] = acc/M[i][i];
+  }
+  return x;
+}
+function unwrapDeg(a){
+  var out = [a[0]];
+  for (var i=1;i<a.length;i++){
+    var prev = out[i-1];
+    out.push(prev + norm180(a[i] - ((prev % 360) + 360) % 360));
+  }
+  return out;
+}
+
+/* ---------- spin check: hard and soft iron from compass against gyroscope ---------- */
+function spinFit(theta, resid){
+  /* the linear column is scaled onto zero to one so the normal equations stay conditioned:
+     raw degrees put a 1e8 spread across the matrix and the harmonics lose precision */
+  var span = Math.abs(theta[theta.length-1] - theta[0]) || 1;
+  var A = theta.map(function(t){
+    var r = t*D;
+    return [1, t/span, Math.cos(r), Math.sin(r), Math.cos(2*r), Math.sin(2*r)];
+  });
+  var c = lstsq(A, resid);
+  if (!c) return null;
+  var rms = 0;
+  for (var i=0;i<resid.length;i++){
+    var p = 0;
+    for (var j=0;j<6;j++) p += A[i][j]*c[j];
+    rms += (resid[i]-p)*(resid[i]-p);
+  }
+  return {
+    offset:c[0], scale:c[1]/span,
+    hard: Math.hypot(c[2], c[3]), hardPhase: norm360(Math.atan2(c[3], c[2])*R2D),
+    soft: Math.hypot(c[4], c[5]), softPhase: norm360(Math.atan2(c[5], c[4])*R2D/2),
+    rms: Math.sqrt(rms/resid.length)
+  };
+}
+function spinAnalyse(samples){
+  if (!samples || samples.length < 60)
+    return { verdict:"inconclusive", detail:"at least sixty samples are needed, turn the phone more slowly" };
+  var h = unwrapDeg(samples.map(function(s){ return s.heading; }));
+  var g = samples.map(function(s){ return s.gyro; });
+  var coverage = Math.abs(h[h.length-1] - h[0]);
+  if (coverage < 340)
+    return { verdict:"inconclusive", coverage:coverage,
+             detail:"only " + coverage.toFixed(0) + " degrees of turn, a full revolution is the minimum and two is better" };
+  var best = null;
+  [1,-1].forEach(function(sign){
+    var theta = g.map(function(v){ return sign*(v - g[0]); });
+    var resid = h.map(function(v,i){ return (v - h[0]) - theta[i]; });
+    var fit = spinFit(theta, resid);
+    if (!fit) return;
+    if (!best || fit.rms < best.fit.rms) best = { sign:sign, fit:fit, theta:theta, resid:resid };
+  });
+  if (!best) return { verdict:"inconclusive", detail:"the fit did not converge, the samples are degenerate" };
+  var f = best.fit;
+  if (f.rms > 8)
+    return { verdict:"inconclusive", coverage:coverage, fit:f, sign:best.sign,
+             detail:"residual scatter " + f.rms.toFixed(1) + " degrees is too noisy to call, turn more steadily and keep the phone level" };
+  var worst = Math.max(f.hard, f.soft);
+  var v = worst <= 2 ? "pass" : (worst <= 6 ? "marginal" : "fail");
+  var parts = ["hard iron " + f.hard.toFixed(1) + " degrees peaking near " + f.hardPhase.toFixed(0) +
+               " degrees into the turn, soft iron " + f.soft.toFixed(1) + " degrees"];
+  parts.push("gyroscope scale error " + (f.scale*100).toFixed(1) + " percent, fit residual " + f.rms.toFixed(2) + " degrees over " + coverage.toFixed(0) + " degrees of turn");
+  if (v === "fail") parts.push("This compass is bent where it sits. Move away from the metal and spin again before trusting any bearing.");
+  else if (v === "marginal") parts.push("Enough distortion to matter at range. Treat bearings as a few degrees soft.");
+  else parts.push("No distortion above the noise at this spot. This says nothing about the next spot.");
+  return { verdict:v, coverage:coverage, hard:f.hard, soft:f.soft,
+           hardPhase:f.hardPhase, softPhase:f.softPhase, offset:f.offset,
+           scale:f.scale, rms:f.rms, sign:best.sign, theta:best.theta, resid:best.resid,
+           detail:parts.join(". ") };
+}
+
+/* ---------- three point camera solve: focal length and lens centre together ---------- */
+function solveFocal3(u, b){
+  /* u are normalised half widths, b are known bearings. Recovers f and the lens centre. */
+  if (!u || u.length !== 3) return null;
+  var d12 = norm180(b[0]-b[1]), d13 = norm180(b[0]-b[2]);
+  if (Math.abs(d12) < 1 || Math.abs(d13) < 1 || Math.abs(norm180(b[1]-b[2])) < 1) return null;
+  function residual(cx){
+    var sol = solveFocal(u[0]-cx, u[1]-cx, d12);
+    if (!sol) return null;
+    var pred = (Math.atan((u[0]-cx)/sol.f) - Math.atan((u[2]-cx)/sol.f))*R2D;
+    return { r: norm180(pred - d13), f: sol.f };
+  }
+  var lo = null, hi = null, prev = null, N = 400, span = 0.6;
+  for (var i=0;i<=N;i++){
+    var cx = -span + 2*span*i/N;
+    var res = residual(cx);
+    if (!res){ prev = null; continue; }
+    if (prev && prev.r !== 0 && Math.sign(res.r) !== Math.sign(prev.r)){ lo = prev.cx; hi = cx; break; }
+    prev = { cx:cx, r:res.r };
+  }
+  if (lo === null) return null;
+  for (var k=0;k<120;k++){
+    var mid = (lo+hi)/2;
+    var rm = residual(mid), rl = residual(lo);
+    if (!rm || !rl) return null;
+    if (Math.sign(rm.r) === Math.sign(rl.r)) lo = mid; else hi = mid;
+  }
+  var cxf = (lo+hi)/2, fin = residual(cxf);
+  if (!fin) return null;
+  if (Math.abs(cxf) > 0.5) return null;
+  return { f:fin.f, cxU:cxf, cxFrac:0.5 + cxf/2, fovDeg: 2*Math.atan(1/fin.f)*R2D };
+}
+
+/* ---------- camera calibration profiles ---------- */
+function camSignature(settings){
+  if (!settings) return null;
+  var label = settings.label || settings.deviceId || "camera";
+  var z = (settings.zoom === undefined || settings.zoom === null) ? 1 : settings.zoom;
+  return label + "|" + (settings.width || 0) + "x" + (settings.height || 0) + "|z" + z;
+}
+
+/* ---------- resection ---------- */
+function resect(a, b){
+  /* a,b = {lat,lon,bearing}. Local east-north plane centred on a. */
+  var lat0 = (a.lat + b.lat)/2;
+  var mpd = metresPerDeg(lat0), mPerDegLat = mpd.lat, mPerDegLon = mpd.lon;
+  var ax = 0, ay = 0;
+  var bx = (b.lon - a.lon)*mPerDegLon, by = (b.lat - a.lat)*mPerDegLat;
+  var da = [Math.sin(a.bearing*D), Math.cos(a.bearing*D)];
+  var db = [Math.sin(b.bearing*D), Math.cos(b.bearing*D)];
+  var cross = da[0]*db[1] - da[1]*db[0];
+  var cut = angDiff(a.bearing, b.bearing);
+  if (cut > 90) cut = 180 - cut;
+  if (Math.abs(cross) < 1e-9) return { ok:false, reason:"rays are parallel", cut:cut };
+  var t = ((bx-ax)*db[1] - (by-ay)*db[0]) / cross;
+  var s = ((bx-ax)*da[1] - (by-ay)*da[0]) / cross;
+  if (t <= 0 || s <= 0) return { ok:false, reason:"rays cross behind the observer", cut:cut };
+  var px = ax + t*da[0], py = ay + t*da[1];
+  var lat = a.lat + py/mPerDegLat, lon = a.lon + px/mPerDegLon;
+  var quality = Math.abs(Math.sin(angDiff(a.bearing,b.bearing)*D));
+  if (cut < 15) return { ok:false, reason:"cut angle below 15 degrees", cut:cut, quality:quality };
+  return { ok:true, lat:lat, lon:lon, cut:cut, quality:quality, rangeA:t, rangeB:s };
+}
+
+/* ---------- elevation chain ---------- */
+function elevationChain(raw, geoid, bm){
+  /* returns { value, steps[] }. Each correction is applied exactly once. */
+  var steps = [];
+  if (raw === null || raw === undefined || !isFinite(raw)) return { value:null, steps:steps };
+  var v = raw;
+  if (geoid !== null && geoid !== undefined && isFinite(geoid)){
+    v = v - geoid; steps.push({ name:"geoid separation", delta:-geoid });
+  }
+  if (bm && isFinite(bm.offset)){
+    v = v + bm.offset; steps.push({ name:"benchmark offset", delta:bm.offset });
+  }
+  return { value:v, steps:steps };
+}
+
+/* ---------- schema validation ---------- */
+function num(v){ return typeof v === "number" && isFinite(v); }
+function str(v){ return typeof v === "string"; }
+function validateSession(o){
+  var errs = [];
+  if (!o || typeof o !== "object") return ["not an object"];
+  if (o.app !== "ALIDADE") errs.push("app field is not ALIDADE");
+  if (!str(o.version)) errs.push("version missing");
+  if (!Array.isArray(o.marks)) errs.push("marks is not an array");
+  else o.marks.forEach(function(m,i){
+    if (!m || typeof m !== "object"){ errs.push("mark "+i+" is not an object"); return; }
+    if (!num(m.lat) || m.lat < -90 || m.lat > 90) errs.push("mark "+i+" latitude out of range");
+    if (!num(m.lon) || m.lon < -180 || m.lon > 180) errs.push("mark "+i+" longitude out of range");
+    if (!str(m.name)) errs.push("mark "+i+" name is not text");
+  });
+  if (o.proofs !== undefined){
+    if (!Array.isArray(o.proofs)) errs.push("proofs is not an array");
+    else o.proofs.forEach(function(pf,i){
+      if (!pf || typeof pf !== "object"){ errs.push("proof "+i+" is not an object"); return; }
+      if (!str(pf.proof)) errs.push("proof "+i+" has no proof name");
+      if (["pass","marginal","fail","inconclusive"].indexOf(pf.verdict) === -1) errs.push("proof "+i+" verdict is not a known verdict");
+    });
+  }
+  if (!Array.isArray(o.rays)) errs.push("rays is not an array");
+  else o.rays.forEach(function(r,i){
+    if (!num(r.lat) || !num(r.lon)) errs.push("ray "+i+" origin invalid");
+    if (!num(r.bearing) || r.bearing < 0 || r.bearing >= 360) errs.push("ray "+i+" bearing out of range");
+  });
+  return errs;
+}
+
+/* ============================================================
+   ALIDADE :: instrument
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+function txt(id, v){ var e = $(id); if (e) e.textContent = v; }
+function clear(el){ while (el && el.firstChild) el.removeChild(el.firstChild); }
+function cell(tr, text, cls){
+  var td = document.createElement("td");
+  td.textContent = text;
+  if (cls) td.className = cls;
+  tr.appendChild(td);
+  return td;
+}
+function mkBtn(label, fn){
+  var b = document.createElement("button");
+  b.textContent = label; b.style.minHeight = "36px"; b.style.padding = "4px 8px";
+  b.addEventListener("click", fn);
+  return b;
+}
+
+/* ---------- stations ---------- */
+var TABS = ["fix","elev","north","sight","marks","evid","proof","diag"];
+function showStation(name){
+  TABS.forEach(function(t){
+    var tab = $("tab-"+t), panel = $("st-"+t);
+    var on = (t === name);
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+    panel.hidden = !on;
+  });
+  if (name === "sight") requestWakeLock(); else releaseWakeLock();
+  if (name === "diag") renderCaps();
+  if (name === "proof") renderProofs();
+  log("station " + name);
+}
+TABS.forEach(function(t){
+  $("tab-"+t).addEventListener("click", function(){ showStation(t); });
+  $("tab-"+t).addEventListener("keydown", function(e){
+    var i = TABS.indexOf(t);
+    if (e.key === "ArrowRight"){ e.preventDefault(); var n = TABS[(i+1)%TABS.length]; showStation(n); $("tab-"+n).focus(); }
+    if (e.key === "ArrowLeft"){ e.preventDefault(); var p = TABS[(i-1+TABS.length)%TABS.length]; showStation(p); $("tab-"+p).focus(); }
+  });
+});
+
+/* ---------- theme ---------- */
+function setTheme(t){
+  S.theme = t;
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("alidade.theme", t); } catch(e){}
+}
+$("themeSel").addEventListener("change", function(){ setTheme(this.value); });
+
+/* ---------- wake lock ---------- */
+var wakeLock = null;
+function requestWakeLock(){
+  if (!navigator.wakeLock || wakeLock) return;
+  navigator.wakeLock.request("screen").then(function(w){ wakeLock = w; log("wake lock held"); })
+    .catch(function(e){ log("wake lock refused: " + e.message); });
+}
+function releaseWakeLock(){
+  if (wakeLock){ try { wakeLock.release(); } catch(e){} wakeLock = null; log("wake lock released"); }
+}
+
+/* ---------- geolocation ---------- */
+var watchId = null;
+function onPos(p){
+  S.fix = {
+    lat:p.coords.latitude, lon:p.coords.longitude,
+    acc:p.coords.accuracy,
+    alt:(p.coords.altitude===null||p.coords.altitude===undefined)?null:p.coords.altitude,
+    altAcc:(p.coords.altitudeAccuracy===null||p.coords.altitudeAccuracy===undefined)?null:p.coords.altitudeAccuracy,
+    speed:(p.coords.speed===null||p.coords.speed===undefined)?null:p.coords.speed,
+    cog:(p.coords.heading===null||p.coords.heading===undefined||isNaN(p.coords.heading))?null:p.coords.heading,
+    t:p.timestamp
+  };
+  S.fixSource = "geolocation"; S.fixT = Date.now();
+  if (S.settle.on) S.settle.samples.push({lat:S.fix.lat, lon:S.fix.lon, acc:S.fix.acc, t:Date.now()});
+  renderFix(); renderElev(); renderNorth(); traverseTick();
+}
+function onGeoErr(e){
+  log("geolocation error " + e.code + ": " + e.message, true);
+  txt("fixSource", "Geolocation refused: " + e.message + ". Use MANUAL FIX below, or serve the page over HTTPS.");
+}
+$("btnGeoStart").addEventListener("click", function(){
+  if (!navigator.geolocation){ txt("fixSource","No geolocation in this browser."); return; }
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = navigator.geolocation.watchPosition(onPos, onGeoErr,
+    { enableHighAccuracy:true, maximumAge:0, timeout:30000 });
+  txt("fixSource","Watching position.");
+  log("geolocation watch started");
+});
+$("btnGeoStop").addEventListener("click", function(){
+  if (watchId !== null){ navigator.geolocation.clearWatch(watchId); watchId = null; }
+  txt("fixSource","Watch stopped.");
+});
+$("btnManualFix").addEventListener("click", function(){
+  var la = parseDMSish($("mLat").value), lo = parseDMSish($("mLon").value), al = parseDMSish($("mAlt").value);
+  if (la === null || lo === null || la < -90 || la > 90 || lo < -180 || lo > 180){
+    txt("fixSource","Manual fix refused: latitude and longitude must be decimal degrees in range."); return;
+  }
+  S.fix = { lat:la, lon:lo, acc:null, alt:(al===null?null:al), altAcc:null, speed:null, cog:null, t:Date.now() };
+  S.fixSource = "manual"; S.fixT = Date.now();
+  txt("fixSource","Manual fix set. Nothing on this screen came from a sensor.");
+  renderFix(); renderElev(); renderMarks();
+});
+
+function renderFix(){
+  var f = S.fix;
+  if (!f){ txt("fixDD","no fix"); return; }
+  txt("fixDD", f.lat.toFixed(5) + "\n" + f.lon.toFixed(5));
+  $("fixDD").textContent = f.lat.toFixed(5) + " , " + f.lon.toFixed(5);
+  txt("fmtDD", fmtDD(f.lat, f.lon));
+  txt("fmtDDM", ddm(f.lat,true) + "  " + ddm(f.lon,false));
+  txt("fmtDMS", dms(f.lat,true) + "  " + dms(f.lon,false));
+  var u = toUTM(f.lat, f.lon);
+  txt("fmtUTM", u ? (u.zone + u.band + " " + Math.round(u.easting) + "E " + Math.round(u.northing) + "N") : "outside UTM limits");
+  txt("fmtMGRS", toMGRS(f.lat, f.lon, 5) || "outside MGRS limits");
+  txt("fmtGrid6", toGrid(f.lat, f.lon, 6) || "-");
+  txt("fmtGrid8", toGrid(f.lat, f.lon, 8) || "-");
+  txt("qAcc", f.acc === null ? "not reported" : ("\u00b1" + f.acc.toFixed(1) + " m"));
+  txt("qSpeed", f.speed === null ? "not reported" : (f.speed.toFixed(2) + " m/s"));
+  txt("qCog", f.cog === null ? "not reported" : (f.cog.toFixed(1) + "\u00b0"));
+  txt("qAge", ((Date.now()-S.fixT)/1000).toFixed(0) + " s");
+  txt("stFix", "FIX: " + (S.fixSource === "manual" ? "manual" : (f.acc===null?"ok":("\u00b1"+f.acc.toFixed(0)+"m"))));
+  renderSettle();
+}
+setInterval(function(){ if (S.fix) txt("qAge", ((Date.now()-S.fixT)/1000).toFixed(0) + " s"); }, 1000);
+
+$("btnCopyFix").addEventListener("click", function(){
+  var f = S.fix; if (!f) return;
+  var lines = ["DD  " + fmtDD(f.lat,f.lon), "DDM " + ddm(f.lat,true) + " " + ddm(f.lon,false),
+    "DMS " + dms(f.lat,true) + " " + dms(f.lon,false), "MGRS " + (toMGRS(f.lat,f.lon,5)||"-"),
+    "GRID " + (toGrid(f.lat,f.lon,8)||"-")].join("\n");
+  if (navigator.clipboard) navigator.clipboard.writeText(lines).then(function(){ log("formats copied", true); });
+});
+
+/* ---------- settle ---------- */
+$("btnSettle").addEventListener("click", function(){
+  S.settle = { on:true, samples:[], t0:Date.now(), secs:Math.max(5, parseInt($("settleSec").value,10)||60) };
+  log("settle started", true);
+});
+$("btnSettleStop").addEventListener("click", function(){ S.settle.on = false; renderSettle(); });
+$("btnSettleAdopt").addEventListener("click", function(){
+  var st = settleStats(); if (!st) return;
+  addMark("settled mean", "mean of " + st.n + " samples, sd " + st.sdTot.toFixed(2) + " m", st.lat, st.lon);
+  showStation("marks");
+});
+function settleStats(){
+  var s = S.settle.samples;
+  if (!s.length) return null;
+  var lat = s.reduce(function(a,x){ return a+x.lat; },0)/s.length;
+  var lon = s.reduce(function(a,x){ return a+x.lon; },0)/s.length;
+  var mpd = metresPerDeg(lat), mLat = mpd.lat, mLon = mpd.lon;
+  var dn = s.map(function(x){ return (x.lat-lat)*mLat; });
+  var de = s.map(function(x){ return (x.lon-lon)*mLon; });
+  function sd(a){ var m = a.reduce(function(p,c){return p+c;},0)/a.length;
+    return Math.sqrt(a.reduce(function(p,c){ return p+(c-m)*(c-m); },0)/Math.max(1,a.length-1)); }
+  var maxr = 0;
+  for (var i=0;i<s.length;i++){ var r = Math.hypot(dn[i],de[i]); if (r>maxr) maxr = r; }
+  return { n:s.length, lat:lat, lon:lon, sdN:sd(dn), sdE:sd(de),
+           sdTot:Math.hypot(sd(dn),sd(de)), max:maxr, dn:dn, de:de };
+}
+function renderSettle(){
+  var st = settleStats();
+  if (S.settle.on && (Date.now()-S.settle.t0)/1000 > S.settle.secs){ S.settle.on = false; log("settle complete", true); }
+  txt("seN", st ? String(st.n) : "0");
+  txt("seMean", st ? fmtDD(st.lat, st.lon) : "-");
+  txt("seSD", st ? (st.sdN.toFixed(2) + " / " + st.sdE.toFixed(2) + " m") : "-");
+  txt("seMax", st ? (st.max.toFixed(2) + " m") : "-");
+  drawDrift(st);
+}
+function drawDrift(st){
+  var cv = $("driftCv"); if (!cv) return;
+  var g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  var css = getComputedStyle(document.documentElement);
+  g.clearRect(0,0,W,H);
+  g.strokeStyle = css.getPropertyValue("--rule").trim() || "#333";
+  g.fillStyle = css.getPropertyValue("--ink-faint").trim() || "#999";
+  g.font = "11px monospace";
+  g.beginPath(); g.moveTo(W/2,0); g.lineTo(W/2,H); g.moveTo(0,H/2); g.lineTo(W,H/2); g.stroke();
+  if (!st || st.n < 2){ g.fillText("no samples", 8, 14); return; }
+  var span = Math.max(1, st.max*1.2);
+  var sc = Math.min(W,H)/2/span;
+  g.strokeStyle = css.getPropertyValue("--brass-dim").trim() || "#a80";
+  [1,2,5,10,20].forEach(function(r){
+    if (r*sc < Math.min(W,H)/2){
+      g.beginPath(); g.arc(W/2,H/2,r*sc,0,Math.PI*2); g.stroke();
+      g.fillText(r+" m", W/2 + r*sc + 2, H/2 - 2);
+    }
+  });
+  g.fillStyle = css.getPropertyValue("--accent").trim() || "#7fc9e8";
+  for (var i=0;i<st.dn.length;i++){
+    g.fillRect(W/2 + st.de[i]*sc - 1.5, H/2 - st.dn[i]*sc - 1.5, 3, 3);
+  }
+  g.fillStyle = css.getPropertyValue("--brass").trim() || "#e8b45a";
+  g.beginPath(); g.arc(W/2, H/2, 4, 0, Math.PI*2); g.fill();
+}
+
+/* ---------- elevation ---------- */
+$("datumSel").addEventListener("change", function(){ S.elev.datum = this.value; renderElev(); });
+$("geoidSep").addEventListener("input", function(){
+  var v = parseDMSish(this.value); S.elev.geoid = (v===null?null:v); renderElev();
+});
+$("btnBmCapture").addEventListener("click", function(){
+  var known = parseDMSish($("bmKnown").value);
+  if (known === null || !S.fix || S.fix.alt === null){
+    txt("bmOffset","refused: needs a known elevation and a raw altitude"); return;
+  }
+  var pre = elevationChain(S.fix.alt, S.elev.geoid, null).value;
+  S.elev.bm = { offset: known - pre, known:known, raw:S.fix.alt, at:new Date().toISOString(),
+                lat:S.fix.lat, lon:S.fix.lon };
+  log("benchmark captured, offset " + S.elev.bm.offset.toFixed(2) + " m", true);
+  renderElev();
+});
+$("btnBmClear").addEventListener("click", function(){ S.elev.bm = null; renderElev(); });
+function renderElev(){
+  var f = S.fix;
+  var raw = f ? f.alt : null;
+  txt("elRaw", raw === null ? "no altitude" : (raw.toFixed(1) + " m"));
+  txt("elAcc", (f && f.altAcc !== null) ? ("\u00b1" + f.altAcc.toFixed(1) + " m") : "not reported");
+  txt("elDatum", "unknown, the browser does not say");
+  var ch = elevationChain(raw, S.elev.geoid, S.elev.bm);
+  txt("elCorr", ch.value === null ? "-" : (ch.value.toFixed(1) + " m"));
+  txt("elChainRaw", raw === null ? "-" : (raw.toFixed(2) + " m"));
+  var gs = ch.steps.filter(function(s){ return s.name === "geoid separation"; })[0];
+  txt("elChainGeoid", gs ? (gs.delta.toFixed(2) + " m") : "none");
+  var bs = ch.steps.filter(function(s){ return s.name === "benchmark offset"; })[0];
+  txt("elChainBm", bs ? (bs.delta.toFixed(2) + " m") : "none");
+  txt("bmOffset", S.elev.bm ? (S.elev.bm.offset.toFixed(2) + " m") : "none");
+  txt("bmWhen", S.elev.bm ? (S.elev.bm.at + " at " + S.elev.bm.lat.toFixed(5) + ", " + S.elev.bm.lon.toFixed(5)) : "-");
+  var label = "unlabelled";
+  if (S.elev.datum === "ellipsoid") label = gs ? "orthometric, from asserted HAE" : "ellipsoidal, HAE";
+  else if (S.elev.datum === "orthometric") label = gs ? "double corrected, check this" : "orthometric, MSL";
+  else label = "datum unverified";
+  if (bs) label += ", benchmark tied";
+  txt("elChainLabel", label);
+}
+
+/* ---------- orientation ---------- */
+function onOrient(e){
+  var a = e.alpha, b = e.beta, g = e.gamma, src = e.absolute ? "deviceorientationabsolute" : "deviceorientation";
+  if (typeof e.webkitCompassHeading === "number" && isFinite(e.webkitCompassHeading)){
+    a = norm360(360 - e.webkitCompassHeading);
+    src = "webkitCompassHeading";
+    S.north.oAcc = (typeof e.webkitCompassAccuracy === "number") ? e.webkitCompassAccuracy : null;
+    S.north.oAbs = true;
+  } else {
+    S.north.oAbs = (e.absolute === true);
+  }
+  if (a === null || b === null || g === null) return;
+  var now = performance.now();
+  if (S.north.lastT){ S.north.rate = 0.9*S.north.rate + 0.1*(1000/Math.max(1, now - S.north.lastT)); }
+  S.north.lastT = now; S.north.cnt++;
+  S.north.o = { alpha:a, beta:b, gamma:g };
+  S.north.oSrc = src;
+  S.north.screen = (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : 0;
+}
+function enableOrientation(){
+  function attach(){
+    if (window.DeviceOrientationEvent && "ondeviceorientationabsolute" in window){
+      window.addEventListener("deviceorientationabsolute", onOrient, true);
+    }
+    window.addEventListener("deviceorientation", onOrient, true);
+    log("orientation listeners attached", true);
+  }
+  var DOE = window.DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission === "function"){
+    DOE.requestPermission().then(function(r){
+      if (r === "granted") attach(); else log("orientation permission " + r, true);
+      renderCaps();
+    }).catch(function(err){ log("orientation permission error: " + err.message, true); });
+  } else { attach(); renderCaps(); }
+}
+$("btnOrientStart").addEventListener("click", enableOrientation);
+
+function currentHeading(){
+  if (!S.north.o) return null;
+  return headingFrom(S.north.o.alpha, S.north.o.beta, S.north.o.gamma);
+}
+function trueHeading(mag){
+  if (mag === null || mag === undefined) return null;
+  if (S.north.platformTrue) return norm360(mag);
+  if (S.north.decl === null) return null;
+  return norm360(mag + S.north.decl);
+}
+function cogValid(){
+  var f = S.fix;
+  return f && f.cog !== null && f.speed !== null && f.speed >= 0.8;
+}
+function renderNorth(){
+  var h = currentHeading();
+  var mag = h ? h.heading : null;
+  txt("nMag", mag === null ? "-" : (mag.toFixed(1) + "\u00b0"));
+  txt("nMagSrc", h ? (S.north.oSrc + ", via " + h.via) : "no sensor");
+  $("nMagBox").classList.toggle("stale", mag === null);
+  var cog = cogValid() ? S.fix.cog : null;
+  txt("nCog", cog === null ? "-" : (cog.toFixed(1) + "\u00b0"));
+  txt("nCogSrc", cog === null ? "below the 0.8 m/s gate" : ("moving " + S.fix.speed.toFixed(1) + " m/s"));
+  $("nCogBox").classList.toggle("stale", cog === null);
+  var tru = trueHeading(mag);
+  txt("nTrue", tru === null ? "-" : (tru.toFixed(1) + "\u00b0"));
+  txt("nTrueSrc", S.north.platformTrue ? "platform already reads true, declination not added"
+     : (S.north.decl === null ? "no declination entered"
+     : ("declination " + S.north.decl.toFixed(1) + "\u00b0 of " + (S.north.declDate || "undated"))));
+  $("nTrueBox").classList.toggle("stale", tru === null);
+  var spread = (mag !== null && cog !== null) ? angDiff(mag, cog) : null;
+  txt("nSpread", spread === null ? "not available" : (spread.toFixed(1) + "\u00b0"));
+  var flag = $("spreadFlag"); clear(flag);
+  if (spread !== null){
+    var box = document.createElement("div");
+    if (spread > 20){ box.className = "badbox";
+      box.textContent = "The magnetometer and the ground track disagree by more than 20 degrees. Something is bending the field, or you are not walking the way you are pointing. Do not trust either box until you have walked a straight leg away from metal."; }
+    else if (spread > 8){ box.className = "warnbox";
+      box.textContent = "Eight degrees or more of disagreement. Step away from vehicles, panels and rebar and take it again."; }
+    else { box.className = "note"; box.textContent = "The two independent norths agree within eight degrees. That is agreement, not accuracy."; }
+    flag.appendChild(box);
+  }
+  txt("oSrc", S.north.oSrc);
+  txt("oAbs", S.north.o ? (S.north.oAbs ? "yes" : "no, this is a relative frame and the heading is meaningless") : "-");
+  txt("oAccP", S.north.oAcc === null ? "not reported" : ("\u00b1" + S.north.oAcc + "\u00b0"));
+  txt("oRaw", S.north.o ? (S.north.o.alpha.toFixed(1) + " / " + S.north.o.beta.toFixed(1) + " / " + S.north.o.gamma.toFixed(1)) : "-");
+  txt("oScreen", String(S.north.screen) + "\u00b0");
+  txt("oRate", S.north.rate ? (S.north.rate.toFixed(0) + " Hz") : "-");
+  var cf = $("calibFlag"); clear(cf);
+  if (S.north.o && !S.north.oAbs){
+    var w = document.createElement("div"); w.className = "badbox";
+    w.textContent = "This browser is giving a relative orientation frame with no magnetic reference. The heading shown is an arbitrary starting angle, not north. Treat station 04 as uncalibrated.";
+    cf.appendChild(w);
+  } else if (S.north.oAcc !== null && S.north.oAcc > 15){
+    var w2 = document.createElement("div"); w2.className = "warnbox";
+    w2.textContent = "The platform reports low compass accuracy. Sweep the phone through a figure eight and check again.";
+    cf.appendChild(w2);
+  }
+  txt("stHead", "HDG: " + (mag === null ? "none" : mag.toFixed(0) + "\u00b0"));
+  txt("sBear", h ? (h.camAz.toFixed(1) + "\u00b0") : "-");
+  txt("sElev", h ? (h.camEl.toFixed(1) + "\u00b0") : "-");
+  txt("sRoll", h ? (h.roll.toFixed(1) + "\u00b0") : "-");
+  txt("sScreen", String(S.north.screen) + "\u00b0");
+  if (S.settle.on === false && $("p4Raw")) txt("p4Raw", (S.fix && S.fix.alt !== null) ? (S.fix.alt.toFixed(2) + " m") : "no altitude");
+}
+$("declVal").addEventListener("input", function(){
+  var v = parseDMSish(this.value); S.north.decl = (v===null?null:v); renderNorth();
+});
+$("declDate").addEventListener("change", function(){ S.north.declDate = this.value; renderNorth(); });
+$("platTrue").addEventListener("change", function(){ S.north.platformTrue = this.checked; persist(); renderNorth(); });
+
+
+/* ---------- device motion, the gyroscope reference for the spin check ---------- */
+function onMotion(e){
+  var rr = e.rotationRate;
+  if (!rr || rr.alpha === null || rr.alpha === undefined) return;
+  S.spin.seen = true;
+  var now = performance.now();
+  if (S.spin.on){
+    if (S.spin.lastT){
+      var dt = Math.min(0.25, (now - S.spin.lastT)/1000);
+      S.spin.gyroCum += -rr.alpha*dt;   /* heading rises as alpha falls */
+      var h = currentHeading();
+      if (h) S.spin.samples.push({ heading:h.heading, gyro:S.spin.gyroCum, t:now });
+    }
+    S.spin.lastT = now;
+  }
+}
+function enableMotion(){
+  var DME = window.DeviceMotionEvent;
+  function attach(){ window.addEventListener("devicemotion", onMotion, true); log("motion listener attached", true); renderCaps(); }
+  if (DME && typeof DME.requestPermission === "function"){
+    DME.requestPermission().then(function(r){
+      if (r === "granted") attach(); else log("motion permission " + r, true);
+    }).catch(function(err){ log("motion permission error: " + err.message, true); });
+  } else if (DME) { attach(); }
+  else { log("no device motion in this browser", true); }
+}
+$("btnMotion").addEventListener("click", enableMotion);
+$("btnSpinStart").addEventListener("click", function(){
+  if (!S.spin.seen) enableMotion();
+  S.spin = { on:true, samples:[], gyroCum:0, lastT:0, seen:S.spin.seen, result:null };
+  clear($("spOut")); renderSpin(); log("spin check started", true);
+});
+$("btnSpinStop").addEventListener("click", function(){
+  S.spin.on = false;
+  var r = spinAnalyse(S.spin.samples);
+  S.spin.result = r;
+  verdictBox($("spOut"), r);
+  renderSpin();
+  fileProof("hard iron sweep", r, { samples:S.spin.samples.length,
+    coverage:r.coverage===undefined?null:r.coverage, hard:r.hard===undefined?null:r.hard,
+    soft:r.soft===undefined?null:r.soft });
+});
+function renderSpin(){
+  txt("spN", String(S.spin.samples.length));
+  var h = S.spin.samples.map(function(x){ return x.heading; });
+  var cov = h.length > 1 ? Math.abs(unwrapDeg(h)[h.length-1] - unwrapDeg(h)[0]) : 0;
+  txt("spCov", cov.toFixed(0) + "\u00b0");
+  txt("spGyro", S.spin.seen ? "motion events flowing" : "no motion events, tap ENABLE MOTION");
+  drawSpin();
+}
+function drawSpin(){
+  var cv = $("spinCv"); if (!cv) return;
+  var g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  var css = getComputedStyle(document.documentElement);
+  g.clearRect(0,0,W,H);
+  g.strokeStyle = css.getPropertyValue("--rule").trim() || "#333";
+  g.beginPath(); g.moveTo(0,H/2); g.lineTo(W,H/2); g.stroke();
+  var r = S.spin.result;
+  g.fillStyle = css.getPropertyValue("--ink-faint").trim() || "#999";
+  g.font = "11px monospace";
+  if (!r || !r.resid){ g.fillText("no spin analysed", 8, 14); return; }
+  var maxr = Math.max(3, Math.max.apply(null, r.resid.map(Math.abs)));
+  g.fillText("residual, compass minus gyroscope, peak " + maxr.toFixed(1) + " deg", 8, 14);
+  g.strokeStyle = css.getPropertyValue("--accent").trim() || "#7fc9e8";
+  g.beginPath();
+  var span = Math.max(1, Math.abs(r.theta[r.theta.length-1] - r.theta[0]));
+  r.resid.forEach(function(v,i){
+    var x = W*Math.abs(r.theta[i]-r.theta[0])/span;
+    var y = H/2 - (v/maxr)*(H/2 - 18);
+    if (i===0) g.moveTo(x,y); else g.lineTo(x,y);
+  });
+  g.stroke();
+}
+
+/* ---------- traverse, automatic pair capture for proof 2 ---------- */
+function traverseTick(){
+  if (!S.trav.on) return;
+  var now = Date.now();
+  if (now - S.trav.lastT < 1000) return;
+  var h = currentHeading();
+  if (!h || !cogValid()) return;
+  S.trav.lastT = now;
+  S.p2pairs.push({ mag:h.heading, cog:S.fix.cog, t:now });
+  renderTraverse();
+}
+function renderTraverse(){
+  txt("tvN", String(S.p2pairs.length));
+  if (S.p2pairs.length >= 2){
+    var st = circMean(S.p2pairs.map(function(p){ return norm180(p.mag - p.cog); }));
+    txt("tvBias", st.mean.toFixed(1) + "\u00b0 \u00b1 " + st.sd.toFixed(1));
+    var out = $("tvOut"); clear(out);
+    if (st.sd > 12){
+      var d = document.createElement("div"); d.className = "warnbox";
+      d.textContent = "Scatter above twelve degrees. That is a wandering leg or a wandering compass, and proof 2 will refuse to call it.";
+      out.appendChild(d);
+    }
+  } else { txt("tvBias", "-"); }
+  txt("p2N", String(S.p2pairs.length));
+}
+$("btnTravStart").addEventListener("click", function(){ S.trav.on = true; S.trav.lastT = 0; log("traverse started", true); });
+$("btnTravStop").addEventListener("click", function(){ S.trav.on = false; log("traverse stopped", true); });
+
+/* ---------- camera and overlay ---------- */
+$("btnCamStart").addEventListener("click", function(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    txt("camEmpty","No camera API in this context. The overlay still runs from the compass."); return;
+  }
+  navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:"environment" } }, audio:false })
+    .then(function(st){
+      S.cam.stream = st; S.cam.on = true;
+      S.cam.track = st.getVideoTracks()[0] || null;
+      var v = $("cam"); v.srcObject = st; $("camEmpty").hidden = true;
+      refreshCamSignature(true);
+      log("camera started", true); renderCaps();
+    })
+    .catch(function(e){
+      txt("camEmpty","Camera refused: " + e.name + ". " + e.message);
+      log("camera refused: " + e.name, true);
+    });
+});
+$("btnCamStop").addEventListener("click", function(){
+  if (S.cam.stream){ S.cam.stream.getTracks().forEach(function(t){ t.stop(); }); }
+  S.cam.stream = null; S.cam.on = false; S.cam.track = null; $("cam").srcObject = null; $("camEmpty").hidden = false;
+});
+
+function activeFocal(){
+  if (S.cam.f) return S.cam.f;
+  return fovToFocal(65); /* drawing default only, never treated as calibrated */
+}
+function projX(bearing, camAz, W){
+  var d = norm180(bearing - camAz);
+  if (Math.abs(d) > 75) return null;
+  var u = activeFocal() * Math.tan(d*D);
+  return W/2 + u*(W/2) + (S.cam.cx - 0.5)*W;
+}
+function projY(vert, camEl, W, H){
+  var d = norm180(vert - camEl);
+  if (Math.abs(d) > 75) return null;
+  var u = activeFocal() * Math.tan(d*D);
+  return H/2 - u*(W/2);
+}
+
+function drawOverlay(){
+  var cv = $("overlay"); if (!cv) return;
+  var g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  var css = getComputedStyle(document.documentElement);
+  var brass = css.getPropertyValue("--brass").trim() || "#e8b45a";
+  var ink = css.getPropertyValue("--ink").trim() || "#eee";
+  var faint = css.getPropertyValue("--ink-faint").trim() || "#aaa";
+  var bad = css.getPropertyValue("--bad").trim() || "#f77";
+  var acc = css.getPropertyValue("--accent").trim() || "#7fc9e8";
+  g.clearRect(0,0,W,H);
+  var h = currentHeading();
+  var calibrated = !!S.cam.f;
+
+  if (!h){
+    g.fillStyle = bad; g.font = "20px monospace"; g.textAlign = "center";
+    g.fillText("NO HEADING", W/2, H/2);
+    g.font = "14px monospace"; g.fillStyle = faint;
+    g.fillText("enable orientation on station 03", W/2, H/2 + 24);
+    return;
+  }
+  var camAz = h.camAz, camEl = h.camEl;
+  g.save();
+  g.translate(W/2, H/2); g.rotate(-h.roll*D); g.translate(-W/2, -H/2);
+
+  /* horizon */
+  var yH = projY(0, camEl, W, H);
+  if (yH !== null){
+    g.strokeStyle = faint; g.lineWidth = 1; g.setLineDash([8,8]);
+    g.beginPath(); g.moveTo(0,yH); g.lineTo(W,yH); g.stroke(); g.setLineDash([]);
+  }
+
+  /* heading tape */
+  var tapeY = 54;
+  g.fillStyle = "rgba(0,0,0,0.42)"; g.fillRect(0, 0, W, 92);
+  g.strokeStyle = calibrated ? brass : faint;
+  g.lineWidth = calibrated ? 2 : 1;
+  if (!calibrated) g.setLineDash([4,6]);
+  g.beginPath(); g.moveTo(0, tapeY+22); g.lineTo(W, tapeY+22); g.stroke(); g.setLineDash([]);
+  g.textAlign = "center";
+  for (var b = 0; b < 360; b += 5){
+    var x = projX(b, camAz, W);
+    if (x === null || x < -40 || x > W+40) continue;
+    var major = (b % 30 === 0);
+    g.strokeStyle = major ? (calibrated ? brass : faint) : faint;
+    g.lineWidth = major ? 2 : 1;
+    g.beginPath(); g.moveTo(x, tapeY+22); g.lineTo(x, tapeY+22 - (major?16:8)); g.stroke();
+    if (major){
+      var lab = (b===0?"N":b===90?"E":b===180?"S":b===270?"W":String(b));
+      g.fillStyle = (b%90===0) ? (calibrated?brass:faint) : ink;
+      g.font = (b%90===0 ? "bold 22px" : "16px") + " monospace";
+      g.fillText(lab, x, tapeY);
+    }
+  }
+  if (!calibrated){
+    g.fillStyle = bad; g.font = "13px monospace";
+    g.fillText("TAPE UNCALIBRATED, FIELD OF VIEW ASSUMED", W/2, 88);
+  }
+
+  /* marks */
+  if (S.fix){
+    S.marks.filter(function(m){ return !m.archived; }).forEach(function(m){
+      var br = initialBearing(S.fix.lat, S.fix.lon, m.lat, m.lon);
+      var rg = haversine(S.fix.lat, S.fix.lon, m.lat, m.lon);
+      var dz = (m.elev !== null && m.elev !== undefined && S.fix.alt !== null) ? (m.elev - S.fix.alt) : null;
+      var va = (dz !== null && rg > 0.5) ? Math.atan2(dz, rg)*R2D : 0;
+      var x = projX(br, camAz, W);
+      var y = projY(va, camEl, W, H);
+      if (x === null || y === null) return;
+      g.strokeStyle = acc; g.lineWidth = 2;
+      g.beginPath(); g.arc(x, y, 10, 0, Math.PI*2); g.stroke();
+      g.beginPath(); g.moveTo(x, y-10); g.lineTo(x, y-26); g.stroke();
+      g.fillStyle = "rgba(0,0,0,0.5)";
+      var label = m.name + "  " + br.toFixed(0) + "\u00b0  " + (rg>1000 ? (rg/1000).toFixed(2)+" km" : rg.toFixed(0)+" m");
+      g.font = "15px monospace"; g.textAlign = "left";
+      var w = g.measureText(label).width;
+      g.fillRect(x+12, y-40, w+10, 22);
+      g.fillStyle = acc; g.fillText(label, x+17, y-24);
+      g.textAlign = "center";
+    });
+  }
+  g.restore();
+
+  /* reticle, drawn unrotated */
+  var rx = W/2 + (S.cam.cx-0.5)*W;
+  g.strokeStyle = brass; g.lineWidth = 2;
+  g.beginPath(); g.arc(rx, H/2, 26, 0, Math.PI*2); g.stroke();
+  g.beginPath(); g.moveTo(rx-40, H/2); g.lineTo(rx-30, H/2);
+  g.moveTo(rx+30, H/2); g.lineTo(rx+40, H/2);
+  g.moveTo(rx, H/2-40); g.lineTo(rx, H/2-30);
+  g.moveTo(rx, H/2+30); g.lineTo(rx, H/2+40); g.stroke();
+
+  g.fillStyle = "rgba(0,0,0,0.45)"; g.fillRect(0, H-118, W, 118);
+  g.textAlign = "center"; g.fillStyle = brass; g.font = "bold 44px monospace";
+  g.fillText(camAz.toFixed(1) + "\u00b0", W/2, H-72);
+  g.font = "15px monospace"; g.fillStyle = ink; g.textAlign = "left";
+  var f = S.fix;
+  g.fillText(f ? (f.lat.toFixed(5) + ", " + f.lon.toFixed(5)) : "no fix", 12, H-42);
+  var ch = elevationChain(f?f.alt:null, S.elev.geoid, S.elev.bm);
+  g.fillText((f && f.alt!==null ? ("raw " + f.alt.toFixed(0) + " m" + (ch.steps.length ? "  corr " + ch.value.toFixed(0) + " m" : "")) : "no altitude")
+    + (f && f.acc!==null ? ("   \u00b1" + f.acc.toFixed(0) + " m") : ""), 12, H-22);
+  g.textAlign = "right"; g.fillStyle = faint;
+  g.fillText("vert " + camEl.toFixed(1) + "\u00b0", W-12, H-42);
+  g.fillText(S.north.decl !== null ? "decl " + S.north.decl.toFixed(1) + "\u00b0" : "no declination", W-12, H-22);
+}
+function loop(){ drawOverlay(); renderNorth(); requestAnimationFrame(loop); }
+
+
+/* ---------- calibration profiles ---------- */
+var PROF_KEY = "alidade.camprofiles.v1";
+function loadProfiles(){
+  try { S.camProfiles = JSON.parse(localStorage.getItem(PROF_KEY) || "{}"); }
+  catch(e){ S.camProfiles = {}; }
+}
+function saveProfiles(){
+  try { localStorage.setItem(PROF_KEY, JSON.stringify(S.camProfiles)); } catch(e){ log("profile save failed"); }
+}
+function currentSettings(){
+  if (!S.cam.track || !S.cam.track.getSettings) return null;
+  var st = S.cam.track.getSettings() || {};
+  st.label = S.cam.track.label || st.deviceId || "camera";
+  return st;
+}
+function refreshCamSignature(applyStored){
+  var sig = camSignature(currentSettings());
+  var changed = (sig !== S.cam.sig);
+  S.cam.sig = sig;
+  txt("fovSig", sig || "no camera");
+  if (!sig) return;
+  if (changed && applyStored !== true && S.cam.f && S.cam.fovSrc !== "profile"){
+    /* the settings moved under a calibration, so the calibration is void */
+    S.cam.f = null; S.cam.fovDeg = null; S.cam.cx = 0.5; S.cam.fovSrc = "none";
+    log("camera settings changed, calibration voided", true);
+    renderFov();
+    return;
+  }
+  if (applyStored === true && S.camProfiles[sig]){
+    var pf = S.camProfiles[sig];
+    S.cam.fovDeg = pf.fovDeg; S.cam.f = fovToFocal(pf.fovDeg);
+    S.cam.cx = (pf.cxFrac === undefined || pf.cxFrac === null) ? 0.5 : pf.cxFrac;
+    S.cam.fovSrc = "profile";
+    log("calibration profile applied for " + sig, true);
+  }
+  renderFov(); renderProfiles();
+}
+function storeProfile(){
+  if (!S.cam.sig || !S.cam.f) return;
+  S.camProfiles[S.cam.sig] = { fovDeg:S.cam.fovDeg, cxFrac:S.cam.cx, at:new Date().toISOString(), source:S.cam.fovSrc };
+  saveProfiles(); renderProfiles();
+}
+function renderProfiles(){
+  var tb = $("profRows"); if (!tb) return; clear(tb);
+  Object.keys(S.camProfiles).forEach(function(k){
+    var pf = S.camProfiles[k];
+    var tr = document.createElement("tr");
+    cell(tr, k, "small");
+    cell(tr, pf.fovDeg.toFixed(2) + "\u00b0", "mono");
+    cell(tr, ((pf.cxFrac-0.5)*2).toFixed(3), "mono");
+    var td = document.createElement("td");
+    td.appendChild(mkBtn("FORGET", function(){ delete S.camProfiles[k]; saveProfiles(); renderProfiles(); }));
+    tr.appendChild(td); tb.appendChild(tr);
+  });
+  if (!tb.childNodes.length){ var tr2 = document.createElement("tr"); cell(tr2, "no profiles stored"); tb.appendChild(tr2); }
+}
+
+/* ---------- field of view ---------- */
+$("btnFovType").addEventListener("click", function(){
+  var v = parseDMSish($("fovType").value);
+  if (v === null || v <= 5 || v >= 170){ txt("fovPoints","Refused: field of view must be between 5 and 170 degrees."); return; }
+  S.cam.fovDeg = v; S.cam.f = fovToFocal(v); S.cam.cx = 0.5; S.cam.fovSrc = "typed";
+  storeProfile(); renderFov();
+});
+$("btnFovClear").addEventListener("click", function(){
+  S.cam.f = null; S.cam.fovDeg = null; S.cam.pts = []; S.cam.cx = 0.5; S.cam.fovSrc = "none"; renderFov();
+});
+$("btnFovPoint").addEventListener("click", function(){
+  var b = parseDMSish($("fovBear").value), x = parseFloat($("fovX").value);
+  if (b === null || !isFinite(x)){ txt("fovPoints","Refused: needs a bearing and a screen position."); return; }
+  S.cam.pts.push({ bearing:norm360(b), x:x });
+  if (S.cam.pts.length > 4) S.cam.pts.shift();
+  renderFov();
+});
+$("btnFovSolve").addEventListener("click", function(){
+  var p = S.cam.pts;
+  if (p.length < 2){ txt("fovPoints","Refused: two points are needed."); return; }
+  var a = p[p.length-2], b = p[p.length-1];
+  var u1 = (a.x-0.5)*2, u2 = (b.x-0.5)*2;
+  var sol = solveFocal(u1, u2, a.bearing - b.bearing);
+  if (!sol){ txt("fovPoints","Solve refused: the two points do not describe a consistent camera. Use landmarks further apart in bearing and on opposite sides of the reticle."); return; }
+  S.cam.f = sol.f; S.cam.fovDeg = sol.fovDeg; S.cam.fovSrc = "two point solve"; S.cam.cx = 0.5;
+  /* reticle offset: where the camera axis actually falls */
+  var axis = a.bearing - Math.atan(u1/sol.f)*R2D;
+  S.cam.cx = 0.5;
+  S.cam.axisCheck = norm360(axis);
+  log("fov solved " + sol.fovDeg.toFixed(2) + " deg", true);
+  storeProfile(); renderFov();
+});
+$("btnFovSolve3").addEventListener("click", function(){
+  var p = S.cam.pts;
+  if (p.length < 3){ txt("fovPoints","Refused: three points are needed for a centre solve."); return; }
+  var last = p.slice(-3);
+  var sol = solveFocal3(last.map(function(q){ return (q.x-0.5)*2; }), last.map(function(q){ return q.bearing; }));
+  if (!sol){ txt("fovPoints","Three point solve refused: those points do not describe a consistent camera. Spread them across the frame and make sure the bearings differ by more than a degree."); return; }
+  S.cam.f = sol.f; S.cam.fovDeg = sol.fovDeg; S.cam.cx = sol.cxFrac; S.cam.fovSrc = "three point solve";
+  log("fov solved " + sol.fovDeg.toFixed(2) + " deg, centre offset " + sol.cxU.toFixed(3), true);
+  storeProfile(); renderFov();
+});
+function renderFov(){
+  var st = $("fovState");
+  clear(st);
+  if (S.cam.f){
+    st.className = "note";
+    st.textContent = "Calibrated: " + S.cam.fovDeg.toFixed(2) + " degrees horizontal, by " + S.cam.fovSrc +
+      ". This figure belongs to this camera at this zoom. Change the zoom and it is void.";
+  } else {
+    st.className = "badbox";
+    st.textContent = "Uncalibrated. The browser does not expose camera field of view, so the tape is drawn in the uncalibrated style and every bearing read off the tape away from the reticle is a guess.";
+  }
+  var off = (S.cam.cx - 0.5)*2;
+  txt("fovCx", S.cam.f ? (Math.abs(off) < 1e-6 ? "assumed centred" : (off.toFixed(3) + " of a half width " + (off>0?"right":"left"))) : "assumed centred");
+  var box = $("fovPoints"); clear(box);
+  S.cam.pts.forEach(function(p,i){
+    var d = document.createElement("div");
+    d.textContent = "point " + (i+1) + ": bearing " + p.bearing.toFixed(1) + "\u00b0 at x " + p.x.toFixed(3);
+    box.appendChild(d);
+  });
+}
+
+/* ---------- marks, rays, resection ---------- */
+function addMark(name, note, lat, lon){
+  var f = S.fix;
+  var la = (lat === undefined) ? (f ? f.lat : null) : lat;
+  var lo = (lon === undefined) ? (f ? f.lon : null) : lon;
+  if (la === null || lo === null){ log("mark refused, no fix", true); return null; }
+  var ch = elevationChain(f ? f.alt : null, S.elev.geoid, S.elev.bm);
+  var m = { id:"m"+Date.now()+Math.floor(Math.random()*1000), name:name||"mark", note:note||"",
+            lat:la, lon:lo, elev:ch.value, rawElev:f?f.alt:null, acc:f?f.acc:null,
+            at:new Date().toISOString(), archived:false };
+  S.marks.push(m); persist(); renderMarks();
+  return m;
+}
+$("btnMark").addEventListener("click", function(){
+  addMark($("markName").value.trim(), $("markNote").value.trim());
+  $("markName").value = ""; $("markNote").value = "";
+});
+$("btnShowArchived").addEventListener("click", function(){
+  S.showArchived = !S.showArchived;
+  this.textContent = S.showArchived ? "HIDE ARCHIVED" : "SHOW ARCHIVED";
+  renderMarks();
+});
+function renderMarks(){
+  var tb = $("markRows"); clear(tb);
+  var f = S.fix;
+  S.marks.filter(function(m){ return S.showArchived || !m.archived; }).forEach(function(m){
+    var tr = document.createElement("tr");
+    var nameCell = cell(tr, m.name + (m.archived ? " [archived]" : ""));
+    nameCell.title = m.note;
+    if (f){
+      var br = initialBearing(f.lat,f.lon,m.lat,m.lon);
+      var rg = haversine(f.lat,f.lon,m.lat,m.lon);
+      var dz = (m.elev!==null && f.alt!==null) ? (m.elev - f.alt) : null;
+      cell(tr, br.toFixed(1)+"\u00b0", "mono");
+      cell(tr, rg>1000 ? (rg/1000).toFixed(3)+" km" : rg.toFixed(1)+" m", "mono");
+      cell(tr, dz===null ? "-" : (dz>=0?"+":"") + dz.toFixed(1)+" m", "mono");
+    } else { cell(tr,"-"); cell(tr,"-"); cell(tr,"-"); }
+    var td = document.createElement("td");
+    td.appendChild(mkBtn(m.archived?"RESTORE":"ARCHIVE", function(){ m.archived = !m.archived; persist(); renderMarks(); }));
+    tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+  if (!tb.childNodes.length){
+    var tr2 = document.createElement("tr"); cell(tr2, "no marks"); tb.appendChild(tr2);
+  }
+}
+$("btnShoot").addEventListener("click", function(){
+  var h = currentHeading(), f = S.fix;
+  if (!h || !f){ log("ray refused: needs a fix and a heading", true); return; }
+  S.rays.push({ id:"r"+Date.now(), lat:f.lat, lon:f.lon, bearing:h.camAz,
+                elev:h.camEl, at:new Date().toISOString(), acc:f.acc, sel:false });
+  persist(); renderRays(); log("bearing shot " + h.camAz.toFixed(1) + " deg", true);
+});
+$("btnRayClear").addEventListener("click", function(){ S.rays = []; persist(); renderRays(); });
+function renderRays(){
+  var tb = $("rayRows"); clear(tb);
+  S.rays.forEach(function(r,i){
+    var tr = document.createElement("tr");
+    cell(tr, String(i+1));
+    cell(tr, r.lat.toFixed(5)+", "+r.lon.toFixed(5), "mono");
+    cell(tr, r.bearing.toFixed(1)+"\u00b0", "mono");
+    var td = document.createElement("td");
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!r.sel;
+    cb.style.minHeight = "24px"; cb.setAttribute("aria-label","use ray "+(i+1));
+    cb.addEventListener("change", function(){ r.sel = cb.checked; });
+    td.appendChild(cb); tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+  if (!tb.childNodes.length){ var tr2 = document.createElement("tr"); cell(tr2,"no rays"); tb.appendChild(tr2); }
+}
+$("btnResect").addEventListener("click", function(){
+  var sel = S.rays.filter(function(r){ return r.sel; });
+  var out = $("resectOut"); clear(out);
+  var box = document.createElement("div");
+  if (sel.length !== 2){ box.className = "warnbox"; box.textContent = "Select exactly two rays."; out.appendChild(box); return; }
+  var res = resect(sel[0], sel[1]);
+  if (!res.ok){
+    box.className = "badbox";
+    box.textContent = "No fix: " + res.reason + ". Cut angle " + res.cut.toFixed(1) +
+      " degrees. Move further along the baseline and shoot again.";
+    out.appendChild(box); return;
+  }
+  box.className = "note";
+  var lines = [
+    "Intersection " + res.lat.toFixed(6) + ", " + res.lon.toFixed(6),
+    "MGRS " + (toMGRS(res.lat,res.lon,5) || "-"),
+    "Cut angle " + res.cut.toFixed(1) + " degrees, quality " + (res.quality*100).toFixed(0) + " percent",
+    "Range from ray 1 " + res.rangeA.toFixed(1) + " m, from ray 2 " + res.rangeB.toFixed(1) + " m",
+    "Position error grows as one over the sine of the cut angle, and neither ray is better than the compass that shot it."
+  ];
+  lines.forEach(function(l){ var d = document.createElement("div"); d.textContent = l; box.appendChild(d); });
+  out.appendChild(box);
+  var b = mkBtn("SAVE AS MARK", function(){ addMark("resected point", "cut " + res.cut.toFixed(1) + " deg", res.lat, res.lon); });
+  out.appendChild(b);
+});
+
+
+/* ---------- station 08, field proof ---------- */
+var VERDICTS = { pass:"pass", marginal:"marginal", fail:"fail", inconclusive:"inconclusive" };
+
+function proofLandscape(inp){
+  if (!isFinite(inp.portrait) || !isFinite(inp.landscape))
+    return { verdict:"inconclusive", detail:"two readings are needed, one in each orientation" };
+  var d = angDiff(inp.portrait, inp.landscape);
+  var v = d <= 2 ? "pass" : (d <= 5 ? "marginal" : "fail");
+  var parts = ["portrait against landscape " + d.toFixed(1) + " degrees"];
+  if (isFinite(inp.known)){
+    var ep = angDiff(inp.portrait, inp.known), el = angDiff(inp.landscape, inp.known);
+    parts.push("against the known bearing, portrait " + ep.toFixed(1) + " and landscape " + el.toFixed(1) + " degrees");
+    if (Math.max(ep,el) > 5) v = "fail";
+    else if (Math.max(ep,el) > 2 && v === "pass") v = "marginal";
+  } else {
+    parts.push("no known bearing given, so this proves the two orientations agree with each other and nothing about whether either is right");
+    if (v === "pass") v = "marginal";
+  }
+  return { verdict:v, detail:parts.join(". ") };
+}
+
+function circMean(degs){
+  var xs = 0, ys = 0;
+  degs.forEach(function(a){ xs += Math.cos(a*D); ys += Math.sin(a*D); });
+  var n = degs.length || 1;
+  var R = Math.hypot(xs/n, ys/n);
+  return { mean: norm180(Math.atan2(ys/n, xs/n)*R2D),
+           sd: R > 0 ? Math.sqrt(-2*Math.log(Math.min(1,R)))*R2D : 180 };
+}
+function proofDeclination(pairs, decl){
+  if (!pairs || pairs.length < 3)
+    return { verdict:"inconclusive", detail:"at least three walking pairs are needed" };
+  var st = circMean(pairs.map(function(p){ return norm180(p.mag - p.cog); }));
+  var head = "bias " + st.mean.toFixed(1) + " degrees over " + pairs.length + " pairs, scatter " + st.sd.toFixed(1);
+  if (st.sd > 12)
+    return { verdict:"inconclusive", bias:st.mean, detail:head + ". Too much scatter to call. Walk a straighter leg further from metal." };
+  if (decl === null || decl === undefined || Math.abs(decl) < 3)
+    return { verdict:"inconclusive", bias:st.mean, detail:head + ". Declination here is under three degrees, so the two cases are not separable." };
+  var toTrue = Math.abs(norm180(st.mean));
+  var toMag  = Math.abs(norm180(st.mean + decl));
+  if (toTrue <= 4 && toMag > 4)
+    return { verdict:"pass", bias:st.mean, recommend:"platformTrue",
+             detail:head + ". The compass already agrees with the ground track, so this platform reports TRUE north. Set the platform switch on station 03 or you will add declination twice." };
+  if (toMag <= 4 && toTrue > 4)
+    return { verdict:"pass", bias:st.mean, recommend:"platformMagnetic",
+             detail:head + ". The bias matches the declination, so this platform reports MAGNETIC north and the true column is correct as built." };
+  return { verdict:"fail", bias:st.mean,
+           detail:head + ". The bias matches neither zero nor the declination. Something is bending the field, or the declination entered is wrong." };
+}
+
+function proofFov(inp){
+  if (!inp.focal) return { verdict:"inconclusive", detail:"solve or type the field of view on station 04 first" };
+  if (!isFinite(inp.known) || !isFinite(inp.x) || !isFinite(inp.camAz))
+    return { verdict:"inconclusive", detail:"needs a known bearing, a screen position and a live heading" };
+  var cxU = isFinite(inp.cxU) ? inp.cxU : 0;
+  var u = (inp.x - 0.5)*2 - cxU;
+  if (Math.abs(u) < 0.15)
+    return { verdict:"inconclusive", detail:"that landmark is too close to the reticle to test anything but the centre" };
+  var pred = norm360(inp.camAz + Math.atan(u/inp.focal)*R2D);
+  var err = angDiff(pred, inp.known);
+  var v = err <= 1.5 ? "pass" : (err <= 3 ? "marginal" : "fail");
+  return { verdict:v, error:err,
+           detail:"tape predicted " + pred.toFixed(1) + " degrees, known is " + norm360(inp.known).toFixed(1) +
+                  ", error " + err.toFixed(1) + " degrees at " + (u>0?"right":"left") + " edge fraction " + Math.abs(u).toFixed(2) };
+}
+
+function proofBenchmark(inp){
+  if (!isFinite(inp.raw) || !isFinite(inp.known))
+    return { verdict:"inconclusive", detail:"needs a raw altitude and a published elevation" };
+  if (!isFinite(inp.N))
+    return { verdict:"inconclusive", detail:"needs the published geoid separation for the site" };
+  var tol = Math.max(5, 3*(isFinite(inp.altAcc) ? inp.altAcc : 0));
+  if (Math.abs(inp.N) < tol)
+    return { verdict:"inconclusive",
+             detail:"the geoid separation here is smaller than the vertical uncertainty, so the two datums are not separable at this site" };
+  var dOrtho = Math.abs(inp.raw - inp.known);
+  var dHae = Math.abs(inp.raw - (inp.known + inp.N));
+  var head = "raw " + inp.raw.toFixed(1) + " m against published " + inp.known.toFixed(1) +
+             " m, tolerance " + tol.toFixed(1) + " m";
+  if (dOrtho <= tol && dHae > tol)
+    return { verdict:"pass", datum:"orthometric", detail:head + ". The platform is delivering ORTHOMETRIC height, so do not enter a geoid separation on station 02." };
+  if (dHae <= tol && dOrtho > tol)
+    return { verdict:"pass", datum:"ellipsoid", detail:head + ". The platform is delivering ELLIPSOIDAL height, so the geoid separation on station 02 is required." };
+  if (dOrtho <= tol && dHae <= tol)
+    return { verdict:"inconclusive", detail:head + ". Both datums fit inside the tolerance. Let the fix settle and try again." };
+  return { verdict:"fail", detail:head + ". Neither datum fits: off by " + dOrtho.toFixed(1) + " m as orthometric and " + dHae.toFixed(1) + " m as ellipsoidal. Check the published values and the fix quality." };
+}
+
+function proofResection(res, target){
+  if (!res || !res.ok)
+    return { verdict:"inconclusive", detail:"the resection itself was refused: " + ((res && res.reason) || "no result") };
+  if (!isFinite(target.lat) || !isFinite(target.lon))
+    return { verdict:"inconclusive", detail:"needs published coordinates for the target" };
+  if (res.cut < 30)
+    return { verdict:"inconclusive", detail:"cut angle " + res.cut.toFixed(1) + " degrees is enough for a working fix but too thin to prove anything" };
+  var err = haversine(res.lat, res.lon, target.lat, target.lon);
+  var meanRange = (res.rangeA + res.rangeB)/2;
+  var frac = meanRange > 0 ? err/meanRange : 1;
+  var v = frac <= 0.02 ? "pass" : (frac <= 0.05 ? "marginal" : "fail");
+  return { verdict:v, error:err, fraction:frac,
+           detail:"missed by " + err.toFixed(1) + " m at a mean range of " + meanRange.toFixed(0) +
+                  " m, " + (frac*100).toFixed(1) + " percent, cut angle " + res.cut.toFixed(1) + " degrees" };
+}
+
+function fileProof(name, result, inputs){
+  var h = currentHeading(), f = S.fix;
+  var rec = {
+    id:"p" + Date.now(), proof:name, verdict:result.verdict, detail:result.detail,
+    at:new Date().toISOString(), inputs:inputs || {},
+    lat:f?f.lat:null, lon:f?f.lon:null, acc:f?f.acc:null,
+    heading:h?h.camAz:null, screenAngle:S.north.screen,
+    orientationSource:S.north.oSrc, fixSource:S.fixSource
+  };
+  S.proofs.push(rec); persist(); renderProofs();
+  log("proof " + name + ": " + result.verdict, true);
+  return rec;
+}
+function verdictBox(el, result){
+  clear(el);
+  var d = document.createElement("div");
+  d.className = result.verdict === "pass" ? "note" : (result.verdict === "fail" ? "badbox" : "warnbox");
+  var strong = document.createElement("strong");
+  strong.textContent = result.verdict.toUpperCase() + ". ";
+  d.appendChild(strong);
+  d.appendChild(document.createTextNode(result.detail));
+  el.appendChild(d);
+}
+function renderProofs(){
+  var tb = $("prRows"); if (!tb) return; clear(tb);
+  S.proofs.forEach(function(pf){
+    var tr = document.createElement("tr");
+    cell(tr, String(pf.at).slice(11,19), "mono");
+    cell(tr, pf.proof);
+    var td = document.createElement("td");
+    var sp = document.createElement("span");
+    sp.className = "pill " + (pf.verdict === "pass" ? "ok" : pf.verdict === "fail" ? "bad" : "warn");
+    sp.textContent = pf.verdict; td.appendChild(sp); tr.appendChild(td);
+    cell(tr, pf.detail, "small");
+    tb.appendChild(tr);
+  });
+  if (!tb.childNodes.length){ var tr2 = document.createElement("tr"); cell(tr2, "no proofs run"); tb.appendChild(tr2); }
+  txt("prCount", String(S.proofs.length));
+}
+$("btnPrClear").addEventListener("click", function(){ S.proofs = []; persist(); renderProofs(); });
+
+/* proof 1 */
+function capHeadingInto(id){
+  var h = currentHeading();
+  if (!h){ log("no heading to capture", true); return; }
+  $(id).value = h.camAz.toFixed(1);
+}
+$("btnP1Port").addEventListener("click", function(){ capHeadingInto("p1Port"); });
+$("btnP1Land").addEventListener("click", function(){ capHeadingInto("p1Land"); });
+$("btnP1Run").addEventListener("click", function(){
+  var inp = { portrait:parseFloat($("p1Port").value), landscape:parseFloat($("p1Land").value),
+              known:parseFloat($("p1Known").value) };
+  var r = proofLandscape(inp);
+  verdictBox($("p1Out"), r);
+  fileProof("landscape hold", r, inp);
+});
+
+/* proof 2 */
+$("btnP2Cap").addEventListener("click", function(){
+  var h = currentHeading();
+  if (!h || !cogValid()){
+    verdictBox($("p2Out"), { verdict:"inconclusive", detail:"needs a live compass and a ground track above 0.8 m/s. Keep walking." });
+    return;
+  }
+  S.p2pairs.push({ mag:h.heading, cog:S.fix.cog, t:Date.now() });
+  renderTraverse();
+  var st = circMean(S.p2pairs.map(function(p){ return norm180(p.mag - p.cog); }));
+  txt("p2Bias", st.mean.toFixed(1) + "\u00b0 \u00b1 " + st.sd.toFixed(1));
+});
+$("btnP2Reset").addEventListener("click", function(){ S.p2pairs = []; txt("p2Bias","-"); clear($("p2Out")); renderTraverse(); });
+$("btnP2Run").addEventListener("click", function(){
+  var r = proofDeclination(S.p2pairs, S.north.decl);
+  verdictBox($("p2Out"), r);
+  if (r.recommend){
+    var b = mkBtn(r.recommend === "platformTrue" ? "SET THE PLATFORM TRUE SWITCH" : "LEAVE THE SWITCH OFF, IT IS CORRECT", function(){
+      S.north.platformTrue = (r.recommend === "platformTrue");
+      $("platTrue").checked = S.north.platformTrue;
+      persist(); renderNorth();
+    });
+    $("p2Out").appendChild(b);
+  }
+  fileProof("declination trap", r, { pairs:S.p2pairs.length, declination:S.north.decl, bias:r.bias });
+});
+
+/* proof 3 */
+$("btnP3Run").addEventListener("click", function(){
+  var h = currentHeading();
+  var inp = { known:parseFloat($("p3Known").value), x:parseFloat($("p3X").value),
+              camAz:h?h.camAz:NaN, focal:S.cam.f, cxU:(S.cam.cx - 0.5)*2 };
+  var r = proofFov(inp);
+  verdictBox($("p3Out"), r);
+  fileProof("field of view on glass", r, { known:inp.known, x:inp.x, fovDeg:S.cam.fovDeg, fovSource:S.cam.fovSrc });
+});
+
+/* proof 4 */
+$("btnP4Run").addEventListener("click", function(){
+  var inp = { raw: (S.fix && S.fix.alt !== null) ? S.fix.alt : NaN,
+              known: parseFloat($("p4Known").value),
+              N: parseFloat($("p4N").value),
+              altAcc: (S.fix && S.fix.altAcc !== null) ? S.fix.altAcc : NaN };
+  var r = proofBenchmark(inp);
+  verdictBox($("p4Out"), r);
+  if (r.datum){
+    var b = mkBtn("ADOPT THIS DATUM ON STATION 02", function(){
+      S.elev.datum = r.datum; $("datumSel").value = r.datum;
+      if (r.datum === "ellipsoid"){ S.elev.geoid = inp.N; $("geoidSep").value = String(inp.N); }
+      else { S.elev.geoid = null; $("geoidSep").value = ""; }
+      persist(); renderElev();
+    });
+    $("p4Out").appendChild(b);
+  }
+  fileProof("benchmark tie", r, inp);
+});
+
+/* proof 5 */
+$("btnP5Run").addEventListener("click", function(){
+  var sel = S.rays.filter(function(r){ return r.sel; });
+  if (sel.length !== 2){
+    verdictBox($("p5Out"), { verdict:"inconclusive", detail:"select exactly two rays on station 05" });
+    return;
+  }
+  var res = resect(sel[0], sel[1]);
+  var target = { lat:parseFloat($("p5Lat").value), lon:parseFloat($("p5Lon").value) };
+  var r = proofResection(res, target);
+  verdictBox($("p5Out"), r);
+  fileProof("baseline resection", r, { target:target, cut:res.cut||null, error:r.error===undefined?null:r.error });
+});
+
+/* ---------- evidence ---------- */
+$("btnCapture").addEventListener("click", function(){
+  var h = currentHeading();
+  var cv = document.createElement("canvas");
+  var ov = $("overlay"), v = $("cam");
+  cv.width = ov.width; cv.height = ov.height;
+  var g = cv.getContext("2d");
+  g.fillStyle = "#000"; g.fillRect(0,0,cv.width,cv.height);
+  if (S.cam.on && v.videoWidth){
+    var vr = v.videoWidth/v.videoHeight, cr = cv.width/cv.height, sw, sh, sx, sy;
+    if (vr > cr){ sh = v.videoHeight; sw = sh*cr; sx = (v.videoWidth-sw)/2; sy = 0; }
+    else { sw = v.videoWidth; sh = sw/cr; sx = 0; sy = (v.videoHeight-sh)/2; }
+    g.drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  }
+  g.drawImage(ov, 0, 0);
+  var f = S.fix;
+  var ch = elevationChain(f?f.alt:null, S.elev.geoid, S.elev.bm);
+  var rec = {
+    id:"s"+Date.now(), at:new Date().toISOString(),
+    lat:f?f.lat:null, lon:f?f.lon:null, acc:f?f.acc:null,
+    rawAlt:f?f.alt:null, altAcc:f?f.altAcc:null, correctedAlt:ch.value,
+    corrections:ch.steps.map(function(s){ return s.name + " " + s.delta.toFixed(2) + " m"; }),
+    headingMag:h?h.heading:null, headingCam:h?h.camAz:null, vertical:h?h.camEl:null,
+    headingCog: cogValid()?S.fix.cog:null,
+    headingTrue: h ? trueHeading(h.heading) : null,
+    declination:S.north.decl, declinationDate:S.north.declDate,
+    platformReportsTrue:S.north.platformTrue, screenAngle:S.north.screen,
+    orientationSource:S.north.oSrc, absoluteFrame:S.north.oAbs,
+    fovDeg:S.cam.fovDeg, fovSource:S.cam.fovSrc, fixSource:S.fixSource,
+    image: cv.toDataURL("image/png")
+  };
+  S.sightings.push(rec); renderSightings(); log("sighting captured", true);
+  showStation("evid");
+});
+function renderSightings(){
+  var tb = $("sightRows"); clear(tb);
+  S.sightings.forEach(function(s){
+    var tr = document.createElement("tr");
+    cell(tr, s.at.slice(11,19), "mono");
+    cell(tr, s.headingCam===null?"-":s.headingCam.toFixed(1)+"\u00b0", "mono");
+    cell(tr, s.lat===null?"no fix":(s.lat.toFixed(5)+", "+s.lon.toFixed(5)), "mono small");
+    var td = document.createElement("td");
+    td.appendChild(mkBtn("PNG", function(){ download(s.image, "alidade-sighting-"+s.id+".png", true); }));
+    tr.appendChild(td); tb.appendChild(tr);
+  });
+  if (!tb.childNodes.length){ var tr2 = document.createElement("tr"); cell(tr2,"no sightings"); tb.appendChild(tr2); }
+}
+function download(data, name, isDataUrl){
+  var a = document.createElement("a");
+  a.download = name;
+  a.href = isDataUrl ? data : URL.createObjectURL(new Blob([data], {type:"application/octet-stream"}));
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  if (!isDataUrl) setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+
+/* ---------- session ---------- */
+function sessionObject(){
+  return {
+    app:"ALIDADE", fi:APP.fi, version:APP.version, exported:new Date().toISOString(),
+    elevation:{ datum:S.elev.datum, geoidSeparation:S.elev.geoid, benchmark:S.elev.bm },
+    north:{ declination:S.north.decl, declinationDate:S.north.declDate, platformReportsTrue:S.north.platformTrue },
+    camera:{ fovDeg:S.cam.fovDeg, fovSource:S.cam.fovSrc },
+    marks:S.marks,
+    proofs:S.proofs,
+    rays:S.rays.map(function(r){ return { id:r.id, lat:r.lat, lon:r.lon, bearing:r.bearing, elev:r.elev, at:r.at, acc:r.acc }; }),
+    sightings:S.sightings.map(function(s){ var c = {}; for (var k in s) if (k !== "image") c[k] = s[k]; return c; })
+  };
+}
+function persist(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(sessionObject())); } catch(e){ log("persist failed: " + e.message); }
+}
+function restore(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY); if (!raw) return;
+    var o = JSON.parse(raw);
+    var errs = validateSession(o); if (errs.length){ log("stored session refused: " + errs[0], true); return; }
+    applySession(o);
+    log("session restored from this device");
+  } catch(e){ log("restore failed: " + e.message); }
+}
+function applySession(o){
+  S.marks = o.marks.slice();
+  S.rays = o.rays.map(function(r){ r.sel = false; return r; });
+  if (o.elevation){
+    S.elev.geoid = (typeof o.elevation.geoidSeparation === "number") ? o.elevation.geoidSeparation : null;
+    S.elev.bm = o.elevation.benchmark || null;
+    if (str(o.elevation.datum)) S.elev.datum = o.elevation.datum;
+  }
+  if (o.north){
+    S.north.decl = (typeof o.north.declination === "number") ? o.north.declination : null;
+    S.north.declDate = str(o.north.declinationDate) ? o.north.declinationDate : "";
+    S.north.platformTrue = o.north.platformReportsTrue === true;
+    $("platTrue").checked = S.north.platformTrue;
+  }
+  S.proofs = Array.isArray(o.proofs) ? o.proofs.slice() : [];
+  if (o.camera && typeof o.camera.fovDeg === "number"){
+    S.cam.fovDeg = o.camera.fovDeg; S.cam.f = fovToFocal(o.camera.fovDeg); S.cam.fovSrc = "imported";
+  }
+  if (S.elev.geoid !== null) $("geoidSep").value = String(S.elev.geoid);
+  if (S.north.decl !== null) $("declVal").value = String(S.north.decl);
+  if (S.north.declDate) $("declDate").value = S.north.declDate;
+  $("datumSel").value = S.elev.datum;
+  renderMarks(); renderRays(); renderElev(); renderNorth(); renderFov(); renderProofs();
+}
+$("btnExpJson").addEventListener("click", function(){
+  download(JSON.stringify(sessionObject(), null, 2), "alidade-session.json");
+});
+$("btnExpGpx").addEventListener("click", function(){
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  var w = S.marks.filter(function(m){ return !m.archived; }).map(function(m){
+    return '  <wpt lat="' + m.lat.toFixed(8) + '" lon="' + m.lon.toFixed(8) + '">\n' +
+      (m.elev !== null && m.elev !== undefined ? "    <ele>" + m.elev.toFixed(2) + "</ele>\n" : "") +
+      "    <time>" + esc(m.at) + "</time>\n    <name>" + esc(m.name) + "</name>\n" +
+      "    <desc>" + esc(m.note) + "</desc>\n  </wpt>";
+  }).join("\n");
+  var gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ALIDADE ' + APP.version +
+    '" xmlns="http://www.topografix.com/GPX/1/1">\n' + w + "\n</gpx>\n";
+  download(gpx, "alidade-marks.gpx");
+});
+$("btnExpCsv").addEventListener("click", function(){
+  function q(v){ return '"' + String(v===null||v===undefined?"":v).replace(/"/g,'""') + '"'; }
+  var rows = [["type","name","lat","lon","raw_elev_m","corrected_elev_m","acc_m","bearing_deg","at","note"].join(",")];
+  S.marks.forEach(function(m){
+    rows.push(["mark",q(m.name),m.lat,m.lon,m.rawElev===null?"":m.rawElev,m.elev===null?"":m.elev,
+      m.acc===null?"":m.acc,"",q(m.at),q(m.note)].join(","));
+  });
+  S.rays.forEach(function(r){
+    rows.push(["ray","",r.lat,r.lon,"","",r.acc===null?"":r.acc,r.bearing,q(r.at),""].join(","));
+  });
+  S.sightings.forEach(function(s){
+    rows.push(["sighting","",s.lat===null?"":s.lat,s.lon===null?"":s.lon,s.rawAlt===null?"":s.rawAlt,
+      s.correctedAlt===null?"":s.correctedAlt,s.acc===null?"":s.acc,
+      s.headingCam===null?"":s.headingCam,q(s.at),q(s.corrections.join("; "))].join(","));
+  });
+  download(rows.join("\n"), "alidade-session.csv");
+});
+$("impFile").addEventListener("change", function(){
+  var file = this.files && this.files[0]; if (!file) return;
+  var out = $("impOut"); clear(out);
+  var fr = new FileReader();
+  fr.onload = function(){
+    var box = document.createElement("div");
+    var o;
+    try { o = JSON.parse(fr.result); }
+    catch(e){ box.className = "badbox"; box.textContent = "Refused: not valid JSON."; out.appendChild(box); return; }
+    var errs = validateSession(o);
+    if (errs.length){
+      box.className = "badbox";
+      box.textContent = "Refused, nothing merged. " + errs.length + " problem(s):";
+      var ul = document.createElement("ul"); ul.className = "tight";
+      errs.slice(0,8).forEach(function(e){ var li = document.createElement("li"); li.textContent = e; ul.appendChild(li); });
+      out.appendChild(box); out.appendChild(ul); return;
+    }
+    applySession(o); persist();
+    box.className = "note";
+    box.textContent = "Accepted: " + o.marks.length + " marks, " + o.rays.length + " rays, exported " + String(o.exported || "unknown");
+    out.appendChild(box);
+    log("session imported", true);
+  };
+  fr.readAsText(file);
+});
+
+/* ---------- capability matrix ---------- */
+function capRow(tb, name, state, detail){
+  var tr = document.createElement("tr");
+  cell(tr, name);
+  var td = document.createElement("td");
+  var sp = document.createElement("span");
+  sp.className = "pill " + (state === true ? "ok" : state === false ? "bad" : "warn");
+  sp.textContent = state === true ? "yes" : state === false ? "no" : String(state);
+  td.appendChild(sp); tr.appendChild(td);
+  cell(tr, detail, "small");
+  tb.appendChild(tr);
+}
+function renderCaps(){
+  var tb = $("capRows"); if (!tb) return; clear(tb);
+  var secure = (typeof window.isSecureContext === "boolean") ? window.isSecureContext : "unknown";
+  capRow(tb, "Secure context", secure, location.protocol + " origin. Sensors need this to be yes.");
+  capRow(tb, "Geolocation API", !!navigator.geolocation, watchId !== null ? "watch running" : "not watching");
+  capRow(tb, "Absolute orientation", ("ondeviceorientationabsolute" in window), S.north.oSrc);
+  capRow(tb, "Orientation permission gate", !!(window.DeviceOrientationEvent && window.DeviceOrientationEvent.requestPermission),
+    "iOS style gate, needs a tap");
+  capRow(tb, "Orientation data flowing", !!S.north.o, S.north.o ? (S.north.rate.toFixed(0) + " Hz, absolute frame " + (S.north.oAbs?"yes":"no")) : "no events yet");
+  capRow(tb, "Camera", !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), S.cam.on ? "stream running" : "not started");
+  capRow(tb, "Wake lock", !!navigator.wakeLock, wakeLock ? "held" : "not held");
+  capRow(tb, "Local storage", (function(){ try { localStorage.setItem("t","t"); localStorage.removeItem("t"); return true; } catch(e){ return false; } })(), "session persistence between visits");
+  capRow(tb, "Service worker", !!navigator.serviceWorker, secure === true ? "may register" : "must not register from this origin");
+  txt("stCtx", "CTX: " + (secure === true ? "secure" : "insecure"));
+}
+$("btnCapRefresh").addEventListener("click", renderCaps);
+
+/* ---------- self test ---------- */
+var TESTS = [];
+function T(name, fn){ TESTS.push({name:name, fn:fn}); }
+function near(a,b,tol,what){ if (!(Math.abs(a-b) <= tol)) throw new Error((what||"") + " expected " + b + " got " + a); }
+function eq(a,b,what){ if (a !== b) throw new Error((what||"") + " expected " + b + " got " + a); }
+
+T("DD to DMS to DD round trip", function(){
+  [[39.652777,-78.762500],[-33.856,151.215],[0.000277,-0.000277],[84,-179.999]].forEach(function(p){
+    var s = dms(p[0],true);
+    var m = s.match(/([NS]) (\d+)\u00b0 (\d+)' ([\d.]+)"/);
+    var v = parseInt(m[2],10) + parseInt(m[3],10)/60 + parseFloat(m[4])/3600;
+    if (m[1] === "S") v = -v;
+    near(v, p[0], 1e-5, "lat round trip");
+  });
+});
+T("DDM formatting carries the hemisphere", function(){
+  eq(ddm(39.5,true).charAt(0), "N"); eq(ddm(-39.5,true).charAt(0), "S");
+  eq(ddm(-78.5,false).charAt(0), "W"); eq(ddm(78.5,false).charAt(0), "E");
+});
+T("UTM zone and band at known points", function(){
+  eq(utmZone(38.8895,-77.0353), 18, "Washington zone");
+  eq(latBand(38.8895), "S", "Washington band");
+  eq(utmZone(39.6528,-78.7625), 17, "Cumberland zone");
+  eq(latBand(-33.856), "H", "Sydney band");
+  eq(utmZone(60,5), 32, "Norway exception");
+  eq(utmZone(78,20), 33, "Svalbard exception");
+});
+T("UTM forward then inverse returns the same point", function(){
+  [[38.8895,-77.0353],[39.6528,-78.7625],[-33.8568,151.2153],[51.4778,-0.0015],[0.5,0.5],[-45,170]].forEach(function(p){
+    var u = toUTM(p[0],p[1]);
+    var b = fromUTM(u.zone, u.hemi, u.easting, u.northing);
+    near(b.lat, p[0], 1e-7, "lat"); near(b.lon, p[1], 1e-7, "lon");
+  });
+});
+T("UTM easting stays inside the legal band", function(){
+  for (var lat=-79; lat<=83; lat+=7){
+    for (var lon=-179; lon<=179; lon+=11){
+      var u = toUTM(lat,lon);
+      if (u.easting < 100000 || u.easting > 900000) throw new Error("easting out of band at " + lat + "," + lon);
+      if (u.northing < 0 || u.northing > 10000000) throw new Error("northing out of band at " + lat + "," + lon);
+    }
+  }
+});
+T("MGRS structure and 100 km square letters", function(){
+  var s = toMGRS(38.8895,-77.0353,5);
+  if (!/^18S [A-Z]{2} \d{5} \d{5}$/.test(s)) throw new Error("bad MGRS shape: " + s);
+  eq(s.slice(4,5), "U", "column letter for zone 18 near 323 km easting");
+  var s2 = toMGRS(39.6528,-78.7625,5);
+  if (!/^17S [A-Z]{2} \d{5} \d{5}$/.test(s2)) throw new Error("bad MGRS shape: " + s2);
+});
+T("MGRS digits track the UTM remainder", function(){
+  var u = toUTM(39.6528,-78.7625);
+  var s = toMGRS(39.6528,-78.7625,5).split(" ");
+  eq(parseInt(s[2],10), Math.floor(u.easting % 100000), "easting digits");
+  eq(parseInt(s[3],10), Math.floor(u.northing % 100000), "northing digits");
+});
+T("Maidenhead against known squares", function(){
+  eq(toGrid(39.6528,-78.7625,4), "FM09", "Cumberland");
+  eq(toGrid(51.5,-0.1,4), "IO91", "London");
+  eq(toGrid(0,0,6), "JJ00aa", "origin");
+  eq(toGrid(-33.8568,151.2153,4), "QF56", "Sydney");
+  eq(toGrid(39.6528,-78.7625,8).length, 8, "eight character length");
+});
+T("Haversine against a known separation", function(){
+  near(haversine(0,0,0,1), 111194.93, 1.0, "one degree at the equator");
+  near(haversine(0,0,1,0), 111194.93, 1.0, "one degree of latitude");
+  near(haversine(39.6,-78.7,39.6,-78.7), 0, 1e-6, "zero distance");
+});
+T("Initial bearing at the cardinal cases", function(){
+  near(initialBearing(0,0,1,0), 0, 1e-6, "north");
+  near(initialBearing(0,0,0,1), 90, 1e-6, "east");
+  near(initialBearing(0,0,-1,0), 180, 1e-6, "south");
+  near(initialBearing(0,0,0,-1), 270, 1e-6, "west");
+});
+T("Bearing arithmetic wraps through north", function(){
+  near(angDiff(359,1), 2, 1e-9); near(angDiff(1,359), 2, 1e-9);
+  near(angDiff(0,180), 180, 1e-9); near(angDiff(350,10), 20, 1e-9);
+  near(norm360(-1), 359, 1e-9); near(norm180(190), -170, 1e-9);
+});
+T("Orientation matrix is orthonormal", function(){
+  [[0,0,0],[45,30,-20],[300,90,0],[123,-45,88]].forEach(function(p){
+    var o = orientVectors(p[0],p[1],p[2]);
+    [o.cam,o.top,o.right].forEach(function(v){ near(Math.hypot(v[0],v[1],v[2]), 1, 1e-12, "unit length"); });
+    near(o.cam[0]*o.top[0]+o.cam[1]*o.top[1]+o.cam[2]*o.top[2], 0, 1e-12, "camera axis square to device top");
+  });
+});
+T("Heading follows the platform alpha convention", function(){
+  /* alpha counts anticlockwise from north, so a compass heading is 360 minus alpha */
+  [0, 45, 90, 200, 359].forEach(function(alpha){
+    near(headingFrom(alpha, 90, 0).camAz, norm360(360-alpha), 1e-6, "upright at alpha " + alpha);
+    near(headingFrom(alpha, 0, 0).heading, norm360(360-alpha), 1e-6, "flat at alpha " + alpha);
+  });
+  eq(headingFrom(0,0,0).via, "device top", "flat device reads from the top edge");
+  eq(headingFrom(0,90,0).via, "camera axis", "upright device reads from the camera axis");
+});
+T("Heading survives tilt and screen rotation", function(){
+  /* the camera axis azimuth must not drift with pitch */
+  [45,60,90,120,135].forEach(function(beta){
+    near(headingFrom(135, beta, 0).camAz, 225, 1e-6, "pitch " + beta);
+  });
+});
+T("Gimbal lock at ninety degrees of pitch is exposed, not hidden", function(){
+  /* held dead vertical, alpha and gamma stop being separable and only their sum is
+     observable. The instrument reads the camera axis, which stays correct, but the
+     raw alpha on station 03 will look wrong and this is why. */
+  [[135,0],[135,30],[10,-40],[300,90]].forEach(function(p){
+    near(headingFrom(p[0], 90, p[1]).camAz, norm360(360 - p[0] - p[1]), 1e-6,
+      "alpha " + p[0] + " gamma " + p[1]);
+  });
+  /* off the lock the camera axis still tracks alpha alone when gamma is zero */
+  near(headingFrom(135, 70, 0).camAz, 225, 1e-6, "pitched back, gamma zero");
+});
+T("Field of view solve recovers a known camera", function(){
+  [50,65,80,110].forEach(function(fov){
+    var f = fovToFocal(fov);
+    var b1 = 20, b2 = -15;
+    var u1 = f*Math.tan(b1*D), u2 = f*Math.tan(b2*D);
+    var sol = solveFocal(u1,u2,b1-b2);
+    if (!sol) throw new Error("no solution at " + fov);
+    near(sol.fovDeg, fov, 1e-6, "recovered fov");
+  });
+});
+T("Field of view solve refuses inconsistent points", function(){
+  if (solveFocal(0.5, 0.2, -30) !== null) throw new Error("accepted a sign inconsistent pair");
+  if (solveFocal(0.5, 0.5, 10) !== null) throw new Error("accepted two identical positions");
+  if (solveFocal(0.1, -0.1, 0.1) !== null) throw new Error("accepted a near zero bearing spread");
+});
+T("Resection finds a known point", function(){
+  var target = { lat:39.6600, lon:-78.7500 };
+  var a = { lat:39.6528, lon:-78.7625 }, b = { lat:39.6528, lon:-78.7400 };
+  a.bearing = initialBearing(a.lat,a.lon,target.lat,target.lon);
+  b.bearing = initialBearing(b.lat,b.lon,target.lat,target.lon);
+  var r = resect(a,b);
+  if (!r.ok) throw new Error("refused a good pair: " + r.reason);
+  near(haversine(r.lat,r.lon,target.lat,target.lon), 0, 0.5, "intersection within half a metre");
+});
+T("Resection refuses a thin cut and a backward cross", function(){
+  var a = { lat:39.65, lon:-78.76, bearing:10 }, b = { lat:39.66, lon:-78.76, bearing:11 };
+  var r = resect(a,b);
+  if (r.ok) throw new Error("accepted a 1 degree cut");
+  if (r.cut > 15) throw new Error("cut angle reported wrong");
+  var c = { lat:39.65, lon:-78.76, bearing:180 }, d = { lat:39.66, lon:-78.75, bearing:170 };
+  if (resect(c,d).ok) throw new Error("accepted rays crossing behind the observer");
+});
+T("Elevation corrections are applied exactly once", function(){
+  var bm = { offset:3 };
+  var ch = elevationChain(100, -32, bm);
+  near(ch.value, 100 + 32 + 3, 1e-9, "chain value");
+  eq(ch.steps.length, 2, "two steps");
+  var again = elevationChain(100, -32, bm);
+  near(again.value, ch.value, 1e-12, "recomputing does not compound");
+  var none = elevationChain(100, null, null);
+  near(none.value, 100, 1e-12); eq(none.steps.length, 0);
+  eq(elevationChain(null, -32, bm).value, null, "no raw altitude yields no answer");
+});
+T("Benchmark offset closes on the known elevation", function(){
+  var raw = 250.0, geoid = -32.0, known = 300.0;
+  var pre = elevationChain(raw, geoid, null).value;
+  var bm = { offset: known - pre };
+  near(elevationChain(raw, geoid, bm).value, known, 1e-9, "benchmark ties the chain to the known point");
+});
+T("Session schema rejects malformed imports", function(){
+  eq(validateSession(null).length > 0, true, "null");
+  eq(validateSession({app:"OTHER",version:"1",marks:[],rays:[]}).length > 0, true, "wrong app");
+  eq(validateSession({app:"ALIDADE",version:"1",marks:"x",rays:[]}).length > 0, true, "marks not an array");
+  eq(validateSession({app:"ALIDADE",version:"1",marks:[{lat:200,lon:0,name:"x"}],rays:[]}).length > 0, true, "latitude out of range");
+  eq(validateSession({app:"ALIDADE",version:"1",marks:[],rays:[{lat:1,lon:1,bearing:400}]}).length > 0, true, "bearing out of range");
+  eq(validateSession({app:"ALIDADE",version:"1.0.0",marks:[{lat:1,lon:2,name:"ok"}],rays:[{lat:1,lon:2,bearing:10}]}).length, 0, "a good session passes");
+});
+T("Round trip through the session object keeps the marks", function(){
+  var keep = S.marks;
+  S.marks = [{id:"t1",name:"probe",note:"",lat:39.5,lon:-78.5,elev:300,rawElev:332,acc:5,at:"now",archived:false}];
+  var o = JSON.parse(JSON.stringify(sessionObject()));
+  eq(validateSession(o).length, 0, "exported session validates");
+  eq(o.marks[0].name, "probe");
+  S.marks = keep;
+});
+
+T("Landscape proof judges agreement and absolute error separately", function(){
+  eq(proofLandscape({portrait:120.0, landscape:120.8, known:120.5}).verdict, "pass", "tight and true");
+  eq(proofLandscape({portrait:120.0, landscape:120.8}).verdict, "marginal", "agreeing with no known bearing is not a pass");
+  eq(proofLandscape({portrait:120, landscape:129}).verdict, "fail", "nine degrees apart");
+  eq(proofLandscape({portrait:359.5, landscape:0.5, known:0}).verdict, "pass", "agreement across north");
+  eq(proofLandscape({portrait:120, landscape:120.5, known:140}).verdict, "fail", "agreeing and both wrong is a fail");
+  eq(proofLandscape({portrait:NaN, landscape:120}).verdict, "inconclusive", "one reading only");
+});
+T("Declination proof separates a true platform from a magnetic one", function(){
+  var decl = -9.8;
+  function pairs(bias){ return [0,1,2,3].map(function(i){ return { mag:norm360(100+bias+i*0.3), cog:norm360(100+i*0.3) }; }); }
+  var t = proofDeclination(pairs(0), decl);
+  eq(t.verdict, "pass"); eq(t.recommend, "platformTrue", "zero bias means the platform is already true");
+  var m = proofDeclination(pairs(-decl), decl);
+  eq(m.verdict, "pass"); eq(m.recommend, "platformMagnetic", "bias equal to minus declination means magnetic");
+  eq(proofDeclination(pairs(0), 1.2).verdict, "inconclusive", "small declination is not separable");
+  eq(proofDeclination(pairs(0).slice(0,2), decl).verdict, "inconclusive", "two pairs is not enough");
+  eq(proofDeclination(pairs(40), decl).verdict, "fail", "a bias matching neither case fails");
+});
+T("Declination proof survives the wrap through north", function(){
+  /* a westerly declination on a magnetic platform puts the compass ahead of the ground track */
+  var decl = -12;
+  var pairs = [{mag:2,cog:350},{mag:3,cog:351},{mag:1.5,cog:349.5},{mag:2.5,cog:350.5}];
+  var r = proofDeclination(pairs, decl);
+  near(r.bias, 12, 0.6, "circular mean across the wrap");
+  eq(r.recommend, "platformMagnetic");
+});
+T("Circular mean does not average through the wrong side", function(){
+  near(circMean([359,1,0]).mean, 0, 1e-6, "mean of readings either side of north");
+  near(circMean([90,90,90]).sd, 0, 1e-9, "no scatter");
+  if (!(circMean([0,90,180,270]).sd > 90)) throw new Error("scatter should be large for a uniform spread");
+});
+T("Field of view proof checks the tape away from the reticle", function(){
+  var focal = fovToFocal(65);
+  var camAz = 100, u = 0.6;
+  var truth = norm360(camAz + Math.atan(u/focal)*R2D);
+  eq(proofFov({known:truth, x:0.5+u/2, camAz:camAz, focal:focal}).verdict, "pass", "a perfect lens passes");
+  eq(proofFov({known:norm360(truth+5), x:0.5+u/2, camAz:camAz, focal:focal}).verdict, "fail", "five degrees out fails");
+  eq(proofFov({known:truth, x:0.52, camAz:camAz, focal:focal}).verdict, "inconclusive", "too near the reticle to test");
+  eq(proofFov({known:truth, x:0.8, camAz:camAz, focal:null}).verdict, "inconclusive", "uncalibrated camera");
+});
+T("Benchmark proof names the datum the platform is really using", function(){
+  var known = 300, N = -32;
+  eq(proofBenchmark({raw:known, known:known, N:N, altAcc:2}).datum, "orthometric", "raw matches the published height");
+  eq(proofBenchmark({raw:known+N, known:known, N:N, altAcc:2}).datum, "ellipsoid", "raw matches height plus separation");
+  eq(proofBenchmark({raw:known+100, known:known, N:N, altAcc:2}).verdict, "fail", "neither datum fits");
+  eq(proofBenchmark({raw:known, known:known, N:-1, altAcc:2}).verdict, "inconclusive", "separation smaller than the uncertainty");
+  eq(proofBenchmark({raw:known, known:known, N:N, altAcc:40}).verdict, "inconclusive", "a loose vertical fix cannot separate them");
+  eq(proofBenchmark({raw:NaN, known:known, N:N}).verdict, "inconclusive", "no altitude");
+});
+T("Resection proof scores against a published target", function(){
+  var target = { lat:39.6600, lon:-78.7500 };
+  var a = { lat:39.6528, lon:-78.7625 }, b = { lat:39.6528, lon:-78.7400 };
+  a.bearing = initialBearing(a.lat,a.lon,target.lat,target.lon);
+  b.bearing = initialBearing(b.lat,b.lon,target.lat,target.lon);
+  var good = proofResection(resect(a,b), target);
+  eq(good.verdict, "pass", "a clean pair lands on the target");
+  var off = { lat:target.lat + 0.01, lon:target.lon + 0.01 };
+  eq(proofResection(resect(a,b), off).verdict, "fail", "a target 1.4 km away is a miss");
+  var thin = { lat:39.65, lon:-78.76, bearing:10 }, thin2 = { lat:39.652, lon:-78.76, bearing:12 };
+  eq(proofResection(resect(thin,thin2), target).verdict, "inconclusive", "a refused resection proves nothing");
+});
+T("True heading honours the platform switch", function(){
+  var keepD = S.north.decl, keepP = S.north.platformTrue;
+  S.north.decl = -9.8; S.north.platformTrue = false;
+  near(trueHeading(100), 90.2, 1e-9, "declination added when the platform is magnetic");
+  S.north.platformTrue = true;
+  near(trueHeading(100), 100, 1e-9, "declination not added twice when the platform is already true");
+  S.north.decl = null; S.north.platformTrue = false;
+  eq(trueHeading(100), null, "no declination, no true bearing");
+  eq(trueHeading(null), null, "no compass, no true bearing");
+  S.north.decl = keepD; S.north.platformTrue = keepP;
+});
+T("Proof records validate and v1.0 sessions still import", function(){
+  var withProofs = { app:"ALIDADE", version:"1.1.0", marks:[], rays:[],
+    proofs:[{ proof:"benchmark tie", verdict:"pass", detail:"x" }] };
+  eq(validateSession(withProofs).length, 0, "a v1.1 session passes");
+  var badVerdict = { app:"ALIDADE", version:"1.1.0", marks:[], rays:[],
+    proofs:[{ proof:"x", verdict:"probably fine" }] };
+  if (!validateSession(badVerdict).length) throw new Error("accepted an invented verdict");
+  var v10 = { app:"ALIDADE", version:"1.0.0", marks:[], rays:[] };
+  eq(validateSession(v10).length, 0, "a v1.0 session with no proofs still imports");
+});
+
+
+T("Least squares solves an exact system", function(){
+  var A = [[1,0],[1,1],[1,2],[1,3]], y = [1,3,5,7];
+  var c = lstsq(A,y);
+  near(c[0], 1, 1e-9, "intercept"); near(c[1], 2, 1e-9, "slope");
+  eq(lstsq([[1,1],[1,1]], [1,1]), null, "a singular system returns null");
+});
+T("Angle unwrapping runs through north without jumping", function(){
+  var u = unwrapDeg([350,355,0,5,10]);
+  near(u[4] - u[0], 20, 1e-9, "twenty degrees of turn");
+  var back = unwrapDeg([10,5,0,355,350]);
+  near(back[4] - back[0], -20, 1e-9, "and back the other way");
+  near(unwrapDeg([0,90,180,270,0])[4], 360, 1e-9, "a full turn");
+});
+function spinSamples(turns, distort){
+  var out = [], n = turns*360;
+  for (var i=0;i<=n;i++){
+    var theta = i;
+    out.push({ heading: norm360(theta + distort(theta)), gyro: theta });
+  }
+  return out;
+}
+T("Spin check recovers a planted hard iron signature", function(){
+  var r = spinAnalyse(spinSamples(2, function(t){ return 5*Math.cos((t-40)*D); }));
+  eq(r.verdict, "marginal", "five degrees of hard iron is enough to matter but not a refusal");
+  near(r.hard, 5, 0.15, "hard iron amplitude");
+  eq(spinAnalyse(spinSamples(2, function(t){ return 9*Math.cos(t*D); })).verdict, "fail", "nine degrees is a failure");
+  eq(spinAnalyse(spinSamples(2, function(t){ return 1.2*Math.cos(t*D); })).verdict, "pass", "a degree and a bit is inside the noise");
+  near(angDiff(r.hardPhase, 40), 0, 2, "hard iron phase");
+  if (r.soft > 0.5) throw new Error("soft iron reported where none was planted: " + r.soft);
+});
+T("Spin check separates soft iron from hard iron", function(){
+  var r = spinAnalyse(spinSamples(2, function(t){ return 4*Math.cos(2*(t-25)*D); }));
+  near(r.soft, 4, 0.15, "soft iron amplitude");
+  if (r.hard > 0.5) throw new Error("hard iron reported where none was planted: " + r.hard);
+  near(angDiff(r.softPhase, 25), 0, 2, "soft iron phase");
+});
+T("Spin check does not blame gyroscope scale error on the magnetometer", function(){
+  /* a three percent gyroscope scale error is linear in angle and must not read as distortion */
+  var out = [], n = 720;
+  for (var i=0;i<=n;i++) out.push({ heading: norm360(i), gyro: i*0.97 });
+  var r = spinAnalyse(out);
+  eq(r.verdict, "pass", "scale error alone should pass");
+  if (r.hard > 1) throw new Error("scale error read as hard iron: " + r.hard);
+  near(r.scale, 0.03/0.97, 0.01, "scale error reported");
+});
+T("Spin check passes a clean sweep and refuses a short one", function(){
+  var clean = spinAnalyse(spinSamples(2, function(){ return 0; }));
+  eq(clean.verdict, "pass"); near(clean.hard, 0, 0.05, "no distortion");
+  var short_ = [], i;
+  for (i=0;i<=200;i++) short_.push({ heading:norm360(i), gyro:i });
+  eq(spinAnalyse(short_).verdict, "inconclusive", "two hundred degrees of turn is not a revolution");
+  eq(spinAnalyse([{heading:0,gyro:0}]).verdict, "inconclusive", "one sample");
+});
+T("Spin check finds the gyroscope sign for itself", function(){
+  var flipped = spinSamples(2, function(t){ return 5*Math.cos((t-40)*D); })
+    .map(function(s){ return { heading:s.heading, gyro:-s.gyro }; });
+  var r = spinAnalyse(flipped);
+  eq(r.sign, -1, "sign not detected");
+  near(r.hard, 5, 0.15, "amplitude survives the sign flip");
+});
+T("Spin check refuses a noisy sweep rather than reporting noise as iron", function(){
+  var out = [], seed = 7;
+  function rnd(){ seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648 - 0.5; }
+  for (var i=0;i<=720;i++) out.push({ heading: norm360(i + rnd()*60), gyro:i });
+  eq(spinAnalyse(out).verdict, "inconclusive", "noise should not be called");
+});
+T("Three point solve recovers focal length and lens centre together", function(){
+  [[50,0.12],[65,-0.2],[80,0.0],[100,0.3]].forEach(function(c){
+    var fov = c[0], cx = c[1], f = fovToFocal(fov), axis = 137;
+    var bearings = [-22, 5, 26].map(function(d){ return norm360(axis + d); });
+    var u = [-22,5,26].map(function(d){ return f*Math.tan(d*D) + cx; });
+    var sol = solveFocal3(u, bearings);
+    if (!sol) throw new Error("no solution at fov " + fov + " centre " + cx);
+    near(sol.fovDeg, fov, 0.05, "recovered fov at centre " + cx);
+    near(sol.cxU, cx, 0.005, "recovered centre");
+  });
+});
+T("Three point solve refuses degenerate input", function(){
+  eq(solveFocal3([0.1,0.2], [10,20]), null, "two points");
+  eq(solveFocal3([0.1,0.2,0.3], [10,10.2,10.4]), null, "bearings too close together");
+});
+T("Two point solve stays a special case of the three point solve", function(){
+  var f = fovToFocal(70);
+  var u = [-18, 14].map(function(d){ return f*Math.tan(d*D); });
+  var sol = solveFocal(u[0], u[1], -18-14);
+  near(sol.fovDeg, 70, 1e-6, "two point solve with a centred lens");
+});
+T("Field of view proof honours the lens centre", function(){
+  var focal = fovToFocal(65), cx = 0.25, camAz = 100, d = 15;
+  var u = focal*Math.tan(d*D);
+  var x = 0.5 + (u + cx)/2;
+  var truth = norm360(camAz + d);
+  eq(proofFov({known:truth, x:x, camAz:camAz, focal:focal, cxU:cx}).verdict, "pass", "with the offset applied");
+  eq(proofFov({known:truth, x:x, camAz:camAz, focal:focal, cxU:0}).verdict, "fail", "ignoring a quarter width offset");
+});
+T("Camera signature changes when the zoom moves under a calibration", function(){
+  var a = camSignature({ label:"back camera", width:1280, height:720, zoom:1 });
+  var b = camSignature({ label:"back camera", width:1280, height:720, zoom:2 });
+  var c = camSignature({ label:"back camera", width:1920, height:1080, zoom:1 });
+  if (a === b) throw new Error("zoom change did not move the signature");
+  if (a === c) throw new Error("resolution change did not move the signature");
+  eq(camSignature({ label:"back camera", width:1280, height:720 }), a, "missing zoom is treated as one");
+  eq(camSignature(null), null, "no settings, no signature");
+});
+
+T("Service worker must refuse to register from file protocol", function(){
+  eq(swAllowed("file:", false), false, "file origin");
+  eq(swAllowed("https:", true), true, "https origin");
+  eq(swAllowed("http:", false), false, "plain http");
+});
+T("The instrument makes no network request", function(){
+  var src = document.documentElement.outerHTML;
+  if (/https?:\/\/[^"'\s]+/.test(src.replace(/https:\/\/github\.com\/mbparks|https:\/\/buymeacoffee\.com\/mbparks|http:\/\/www\.topografix\.com\/GPX\/1\/1|http:\/\/www\.w3\.org\/2000\/svg/g,"")))
+    throw new Error("an unexpected absolute URL is present in the document");
+});
+
+function runSelfTest(){
+  var pass = 0, fail = 0, lines = [];
+  TESTS.forEach(function(t){
+    try { t.fn(); pass++; lines.push("PASS  " + t.name); }
+    catch(e){ fail++; lines.push("FAIL  " + t.name + "\n      " + e.message); }
+  });
+  var box = $("stSummary"); clear(box);
+  var d = document.createElement("div");
+  d.className = fail ? "badbox" : "note";
+  d.textContent = pass + " of " + (pass+fail) + " assertions passed" + (fail ? ", " + fail + " failed" : ".");
+  box.appendChild(d);
+  $("stOut").hidden = false;
+  $("stOut").textContent = lines.join("\n");
+  log("self test " + pass + "/" + (pass+fail), true);
+  return { pass:pass, fail:fail, lines:lines };
+}
+$("btnSelfTest").addEventListener("click", runSelfTest);
+
+/* ---------- debug and log ---------- */
+$("btnDebug").addEventListener("click", function(){
+  S.debug = !S.debug;
+  this.textContent = "DEBUG LOGGING: " + (S.debug ? "ON" : "OFF");
+  renderLog();
+});
+$("btnLogClear").addEventListener("click", function(){ S.log = []; renderLog(); });
+
+/* ---------- PWA, additive only ---------- */
+function swAllowed(protocol, secure){ return protocol === "https:" && secure === true; }
+function initPWA(){
+  var box = $("pwaBox"); clear(box);
+  var d = document.createElement("div"); d.className = "note";
+  if (!navigator.serviceWorker){ d.textContent = "No service worker support here. The instrument does not need one."; box.appendChild(d); return; }
+  if (!swAllowed(location.protocol, window.isSecureContext === true)){
+    d.textContent = "Service worker not registered: this page is not on an https origin. The offline layer is additive and the instrument runs from disk without it.";
+    box.appendChild(d); return;
+  }
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+    d.textContent = "Offline layer registered.";
+    box.appendChild(d);
+    reg.addEventListener("updatefound", function(){
+      var nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener("statechange", function(){
+        if (nw.state === "installed" && navigator.serviceWorker.controller){
+          var w = document.createElement("div"); w.className = "warnbox";
+          w.textContent = "A new version of ALIDADE is waiting.";
+          var b = mkBtn("UPDATE AND RELOAD", function(){ nw.postMessage({type:"SKIP_WAITING"}); location.reload(); });
+          box.appendChild(w); box.appendChild(b);
+        }
+      });
+    });
+  }).catch(function(e){
+    d.textContent = "Service worker registration failed: " + e.message;
+    box.appendChild(d);
+  });
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  txt("verLabel", APP.version); txt("aboutVer", APP.version); txt("fiLabel", APP.fi);
+  var t = "night";
+  try { t = localStorage.getItem("alidade.theme") || "night"; } catch(e){}
+  setTheme(t); $("themeSel").value = t;
+  restore();
+  renderMarks(); renderRays(); renderSightings(); renderElev(); renderNorth(); renderFov(); renderCaps(); renderSettle(); renderProofs();
+  if (screen.orientation && screen.orientation.addEventListener){
+    screen.orientation.addEventListener("change", function(){
+      S.north.screen = screen.orientation.angle; renderNorth();
+    });
+  }
+  setInterval(function(){ if (S.settle.on) renderSettle(); }, 1000);
+  loadProfiles(); renderProfiles(); renderTraverse();
+  setInterval(function(){ if (S.cam.on) refreshCamSignature(false); }, 2000);
+  setInterval(persist, 15000);
+  log("ALIDADE " + APP.version + " ready", true);
+  initPWA();
+  requestAnimationFrame(loop);
+}
+window.ALIDADE = {
+  norm360:norm360, norm180:norm180, angDiff:angDiff, ddm:ddm, dms:dms,
+  toUTM:toUTM, fromUTM:fromUTM, utmZone:utmZone, latBand:latBand, toMGRS:toMGRS, toGrid:toGrid,
+  haversine:haversine, initialBearing:initialBearing, orientVectors:orientVectors,
+  headingFrom:headingFrom, solveFocal:solveFocal, fovToFocal:fovToFocal, resect:resect,
+  elevationChain:elevationChain, validateSession:validateSession, swAllowed:swAllowed,
+  proofLandscape:proofLandscape, proofDeclination:proofDeclination, proofFov:proofFov,
+  proofBenchmark:proofBenchmark, proofResection:proofResection, circMean:circMean,
+  lstsq:lstsq, unwrapDeg:unwrapDeg, spinFit:spinFit, spinAnalyse:spinAnalyse,
+  solveFocal3:solveFocal3, camSignature:camSignature,
+  trueHeading:trueHeading,
+  runSelfTest:function(){ return runSelfTest(); }, tests:TESTS, state:S
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+</script>
+</body>
+</html>

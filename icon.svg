@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- ALIDADE app icon. Original artwork authored for this project, GPL-3.0 with the app. -->
+  <rect width="512" height="512" rx="96" fill="#0b0f12"/>
+  <circle cx="256" cy="256" r="188" fill="none" stroke="#a8813c" stroke-width="10"/>
+  <circle cx="256" cy="256" r="158" fill="none" stroke="#31424f" stroke-width="4"/>
+  <g stroke="#31424f" stroke-width="6">
+    <path d="M256 68 L256 108 M256 404 L256 444 M68 256 L108 256 M404 256 L444 256"/>
+  </g>
+  <path d="M256 88 L306 256 L256 424 L206 256 Z" fill="#e8b45a"/>
+  <circle cx="256" cy="256" r="34" fill="#0b0f12" stroke="#e8b45a" stroke-width="10"/>
+  <circle cx="256" cy="256" r="8" fill="#e8b45a"/>
+</svg>
