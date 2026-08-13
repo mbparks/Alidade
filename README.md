@@ -1,6 +1,6 @@
 # ALIDADE
 
-**FI-225 (proposed number, unconfirmed) &middot; v1.2.1**
+**FI-225 (proposed number, unconfirmed) &middot; v1.2.2**
 
 A handheld position and bearing instrument for a smartphone. It answers three questions in the field: where am I, how high am I, and what am I looking at.
 
@@ -91,8 +91,8 @@ Every proof files its verdict with the fix, heading, screen angle and orientatio
 ## Test state
 
 - 52 in-app assertions, available from the SELF TEST button on station 07.
-- 83 harness checks in `harness.js` covering the static audit, WCAG contrast in all four themes, the DOM, and the in-app run.
-- All green at v1.2.1.
+- 86 harness checks in `harness.js` covering the static audit, WCAG contrast in all four themes, layout overflow guards, the DOM, and the in-app run.
+- All green at v1.2.2.
 
 Run the harness with:
 
@@ -120,6 +120,8 @@ blog-draft-alidade-v1.2.md  Gears of Resistance draft, v1.2
 ```
 
 ## Changelog
+
+**v1.2.2** &middot; header layout fix. The brand row was a single non wrapping flex line, and the theme select sized itself to its longest option, which pushed the whole document wider than a phone screen and clipped every station on the right. The row now wraps, the two selectors are grouped so they drop to their own line together under 400 px, the selects are width capped, and the document carries a horizontal overflow guard. Tables are fixed layout with wrapping cells, the footer wraps, and the long theme option is shortened. Three harness checks added so the overflow cannot come back unnoticed.
 
 **v1.2.1** &middot; metric and imperial toggle in the header, remembered between visits. Distances, elevations, accuracy radii, speeds, drift plot rings, mark ranges and the camera overlay all follow it. Typed length fields are labelled in the selected unit, converted into metres on input, and converted in place when the selector moves. Storage, thresholds, proof judgements and every export stay SI, asserted both ways. 52 in-app assertions, 83 harness checks.
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ALIDADE :: alidade.html :: v1.2.1 -->
+<!-- ALIDADE :: alidade.html :: v1.2.2 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -31,25 +31,36 @@ html[data-theme="hc"]{
   --rule:#fff; --brass:#ffe14d; --brass-dim:#ffe14d; --ok:#7cff9a; --warn:#ffe14d;
   --bad:#ff9c8c; --accent:#8fd8ff; --shadow:rgba(0,0,0,.9);
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--f-mid);}
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--f-mid);
+  width:100%;max-width:100%;overflow-x:hidden}
 body{padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{margin:0;font-weight:600;letter-spacing:.06em}
 a{color:var(--accent)}
 header.top{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--rule)}
-.brandrow{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.brandrow{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}
 .brandrow svg{flex:0 0 auto}
-.brand{font-size:18px;letter-spacing:.28em;color:var(--brass)}
-.sub{font-size:11px;color:var(--ink-faint);letter-spacing:.14em}
+.idblock{flex:0 1 auto;min-width:0}
+.brand{font-size:clamp(15px,4.4vw,18px);letter-spacing:.16em;color:var(--brass);white-space:nowrap}
+.sub{font-size:11px;color:var(--ink-faint);letter-spacing:.1em;white-space:nowrap}
 .grow{flex:1 1 auto}
+.selectors{display:flex;gap:8px;flex:0 1 auto;margin-left:auto}
+.selectors .field{margin:0;flex:0 1 auto;min-width:0}
+.selectors select{width:100%;max-width:118px;min-width:80px;padding:8px 4px;
+  text-overflow:ellipsis;overflow:hidden}
+@media (max-width:400px){
+  .selectors{flex:1 1 100%;margin-left:0}
+  .selectors .field{flex:1 1 0}
+  .selectors select{max-width:none}
+}
 nav.stations{display:flex;overflow-x:auto;gap:4px;padding:0 6px 6px;scrollbar-width:thin}
 nav.stations button{flex:0 0 auto;min-height:44px;padding:6px 10px;background:var(--panel-2);
   color:var(--ink-faint);border:1px solid var(--rule);border-radius:3px;font:inherit;font-size:var(--f-lo);
   letter-spacing:.08em;cursor:pointer}
 nav.stations button[aria-selected="true"]{color:var(--bg);background:var(--brass);border-color:var(--brass);font-weight:700}
 html[data-theme="hc"] nav.stations button[aria-selected="true"]{color:#000}
-main{padding:10px;max-width:820px;margin:0 auto}
+main{padding:10px;max-width:820px;margin:0 auto;width:100%}
 section[role="tabpanel"][hidden]{display:none}
 .card{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:10px;margin:0 0 10px}
 .card>h2{font-size:var(--f-lo);letter-spacing:.2em;color:var(--brass);margin-bottom:8px}
@@ -57,7 +68,8 @@ section[role="tabpanel"][hidden]{display:none}
 .rowlab:last-child{border-bottom:0}
 .rowlab .k{color:var(--ink-faint);font-size:var(--f-lo)}
 .rowlab .v{text-align:right;word-break:break-all}
-.big{font-size:var(--f-big);color:var(--brass);line-height:1.05;letter-spacing:.02em}
+.big{font-size:var(--f-big);color:var(--brass);line-height:1.05;letter-spacing:.02em;
+  overflow-wrap:anywhere}
 .mono{font-variant-numeric:tabular-nums}
 .raw{color:var(--ink)}
 .corrected{color:var(--accent)}
@@ -75,7 +87,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .field{display:flex;flex-direction:column;gap:4px;margin:6px 0}
 .field label{font-size:var(--f-lo);color:var(--ink-faint);letter-spacing:.08em}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-table{width:100%;border-collapse:collapse;font-size:var(--f-lo)}
+table{width:100%;border-collapse:collapse;font-size:var(--f-lo);table-layout:fixed}
+td,th{overflow-wrap:anywhere}
 th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{color:var(--ink-faint);font-weight:600}
 .pill{display:inline-block;padding:1px 6px;border:1px solid var(--rule);border-radius:10px;font-size:11px}
@@ -97,11 +110,13 @@ th{color:var(--ink-faint);font-weight:600}
 .viewport canvas{position:absolute;inset:0;width:100%;height:100%}
 .viewport .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:var(--ink-faint);font-size:var(--f-lo);text-align:center;padding:20px}
-.logbox{max-height:240px;overflow:auto;background:var(--panel-2);border:1px solid var(--rule);
+.logbox{max-height:240px;overflow:auto;overflow-wrap:anywhere;background:var(--panel-2);border:1px solid var(--rule);
   border-radius:3px;padding:6px;font-size:11px;line-height:1.5;white-space:pre-wrap}
 .small{font-size:11px}
 footer.status{position:sticky;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--rule);
-  padding:6px 10px;display:flex;gap:10px;font-size:11px;color:var(--ink-faint);justify-content:space-between}
+  padding:6px 10px;display:flex;gap:8px;font-size:11px;color:var(--ink-faint);
+  justify-content:space-between;flex-wrap:wrap}
+footer.status span{white-space:nowrap}
 ul.tight{margin:6px 0;padding-left:18px}
 ul.tight li{margin:3px 0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -117,26 +132,27 @@ ul.tight li{margin:3px 0}
       <path d="M15 4 L18.5 15 L15 26 L11.5 15 Z" fill="var(--brass)"/>
       <circle cx="15" cy="15" r="2" fill="var(--panel)" stroke="var(--brass)" stroke-width="1"/>
     </svg>
-    <div>
+    <div class="idblock">
       <h1 class="brand">ALIDADE</h1>
       <div class="sub"><span id="fiLabel">FI-225</span> &middot; v<span id="verLabel">1.0.0</span></div>
     </div>
-    <span class="grow"></span>
-    <div class="field" style="margin:0">
-      <label for="unitSel" class="small">UNITS</label>
-      <select id="unitSel">
-        <option value="metric">Metric</option>
-        <option value="imperial">Imperial</option>
-      </select>
-    </div>
-    <div class="field" style="margin:0">
-      <label for="themeSel" class="small">THEME</label>
-      <select id="themeSel">
-        <option value="night">Night</option>
-        <option value="day">Daylight</option>
-        <option value="red">Red</option>
-        <option value="hc">High Contrast</option>
-      </select>
+    <div class="selectors">
+      <div class="field">
+        <label for="unitSel" class="small">UNITS</label>
+        <select id="unitSel">
+          <option value="metric">Metric</option>
+          <option value="imperial">Imperial</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="themeSel" class="small">THEME</label>
+        <select id="themeSel">
+          <option value="night">Night</option>
+          <option value="day">Daylight</option>
+          <option value="red">Red</option>
+          <option value="hc">Contrast</option>
+        </select>
+      </div>
     </div>
   </div>
   <nav class="stations" role="tablist" aria-label="Stations">
@@ -594,7 +610,7 @@ ul.tight li{margin:3px 0}
 /* ============================================================
    ALIDADE :: core
    ============================================================ */
-var APP = { name:"ALIDADE", fi:"FI-225", version:"1.2.1" };
+var APP = { name:"ALIDADE", fi:"FI-225", version:"1.2.2" };
 
 var S = {
   fix:null, fixSource:"none", fixT:0,

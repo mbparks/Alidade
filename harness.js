@@ -1,4 +1,4 @@
-/* ALIDADE :: harness.js :: v1.2.1
+/* ALIDADE :: harness.js :: v1.2.2
    Node harness. Loads alidade.html in jsdom, runs the in-app assertions,
    then runs DOM, audit and contrast checks that cannot live inside the app.
    Usage:  node harness.js
@@ -48,6 +48,22 @@ check("no secrets or key shaped strings", () => {
 check("single file, no sibling script or style imports", () => {
   assert(!/<script[^>]+src=/.test(src), "external script tag");
   assert(!/<link[^>]+rel=["']stylesheet/.test(src), "external stylesheet");
+});
+check("nothing is allowed to push the document wider than the phone", () => {
+  assert(/html,body\{[^}]*overflow-x:hidden/.test(src), "no horizontal overflow guard on the document");
+  assert(/\*\{box-sizing:border-box;min-width:0\}/.test(src), "flex children can still refuse to shrink");
+  assert(/\.brandrow\{[^}]*flex-wrap:wrap/.test(src), "the header row cannot wrap");
+  assert(/\.selectors select\{[^}]*max-width:118px/.test(src), "the selectors are unbounded in width");
+  assert(/@media \(max-width:400px\)/.test(src), "no narrow phone breakpoint for the header");
+});
+check("no header option label is long enough to force a select wide", () => {
+  const block = src.slice(src.indexOf('<div class="selectors">'), src.indexOf("</nav>"));
+  const opts = block.match(/<option[^>]*>([^<]+)<\/option>/g) || [];
+  assert(opts.length >= 6, "header options not found");
+  opts.forEach(o => {
+    const label = o.replace(/<[^>]+>/g, "").trim();
+    assert(label.length <= 10, "header option label too long for a narrow phone: " + label);
+  });
 });
 check("touch targets and focus outlines declared", () => {
   assert(/min-height:44px/.test(src), "44px touch target rule missing");
@@ -134,6 +150,12 @@ check("every in-app assertion passes", () => {
   console.log("      (" + r.pass + " in-app assertions)");
 });
 
+check("the header groups its controls so they can wrap together", () => {
+  const sel = doc.querySelector(".selectors");
+  assert(sel, "no selectors group");
+  assert(sel.querySelector("#unitSel") && sel.querySelector("#themeSel"), "controls not inside the group");
+  assert(doc.querySelector(".idblock"), "identity block not marked for shrinking");
+});
 check("all eight stations exist and only one is visible", () => {
   const tabs = ["fix","elev","north","sight","marks","evid","proof","diag"];
   tabs.forEach(t => {
