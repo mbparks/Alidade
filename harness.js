@@ -1,4 +1,4 @@
-/* ALIDADE :: harness.js :: v1.2.2
+/* ALIDADE :: harness.js :: v1.2.3
    Node harness. Loads alidade.html in jsdom, runs the in-app assertions,
    then runs DOM, audit and contrast checks that cannot live inside the app.
    Usage:  node harness.js
@@ -64,6 +64,20 @@ check("no header option label is long enough to force a select wide", () => {
     const label = o.replace(/<[^>]+>/g, "").trim();
     assert(label.length <= 10, "header option label too long for a narrow phone: " + label);
   });
+});
+check("the hidden attribute outranks every display rule in the sheet", () => {
+  assert(/\[hidden\]\{display:none!important\}/.test(src), "no global hidden override");
+  const displayRules = src.match(/\.[a-z-]+[^{]*\{[^}]*display:(flex|block|grid|inline-flex)[^}]*\}/g) || [];
+  assert(displayRules.length > 0, "expected display rules to exist");
+  const guard = src.indexOf("[hidden]{display:none!important}");
+  displayRules.forEach(r => {
+    assert(src.indexOf(r) > guard || /section\[role/.test(r),
+      "a display rule is declared before the hidden guard: " + r.slice(0,60));
+  });
+});
+check("the render loop cannot be killed by one bad frame", () => {
+  assert(/function loop\(\)\{[\s\S]*?try \{[\s\S]*?catch[\s\S]*?requestAnimationFrame\(loop\);/.test(src),
+    "the animation callback is not guarded");
 });
 check("touch targets and focus outlines declared", () => {
   assert(/min-height:44px/.test(src), "44px touch target rule missing");
@@ -150,6 +164,30 @@ check("every in-app assertion passes", () => {
   console.log("      (" + r.pass + " in-app assertions)");
 });
 
+check("the camera placeholder actually goes away when the camera starts", () => {
+  const empty = doc.getElementById("camEmpty");
+  empty.hidden = true;
+  const style = win.getComputedStyle(empty);
+  assert(style.display === "none", "hidden placeholder still displayed as " + style.display);
+  empty.hidden = false;
+  assert(win.getComputedStyle(empty).display === "flex", "placeholder does not show when it should");
+});
+check("station 04 can enable the compass without leaving the station", () => {
+  const b = doc.getElementById("btnSightOrient");
+  assert(b && b.tagName === "BUTTON", "no compass button on the sight station");
+  assert(doc.getElementById("sCompass"), "no compass status row");
+  assert(doc.getElementById("sStream"), "no camera stream status row");
+  A.renderSight();
+  assert(/not enabled/.test(doc.getElementById("sCompass").textContent), "compass status not reported");
+  assert(/not started/.test(doc.getElementById("sStream").textContent), "stream status not reported");
+});
+check("a refused bearing says so where the user is standing", () => {
+  doc.getElementById("btnShoot").click();
+  const msg = doc.getElementById("sightMsg").textContent;
+  assert(/refused/i.test(msg), "silent refusal: " + msg);
+  assert(/ENABLE COMPASS|station 01/.test(msg), "refusal does not say what to do: " + msg);
+  assert(doc.getElementById("sightMsg").querySelector(".badbox"), "refusal not styled as one");
+});
 check("the header groups its controls so they can wrap together", () => {
   const sel = doc.querySelector(".selectors");
   assert(sel, "no selectors group");
@@ -270,9 +308,11 @@ check("debug logging is a toggle, not a code flag", () => {
   assert(/ON/.test(b.textContent), "debug toggle did not flip");
   b.click();
 });
-check("about panel states name, version, licence and credits", () => {
+check("about panel states name, number, version, licence and credits", () => {
   const t = doc.getElementById("st-diag").textContent;
-  ["ALIDADE","GPL-3.0","Vendored libraries","none"].forEach(s => assert(t.indexOf(s) !== -1, "about missing " + s));
+  ["ALIDADE","FI-228","GPL-3.0","Vendored libraries","none"].forEach(s => assert(t.indexOf(s) !== -1, "about missing " + s));
+  assert(src.indexOf("FI-225") === -1, "the old proposed number is still in the file");
+  assert(doc.getElementById("fiLabel").textContent === "FI-228", "header number wrong");
 });
 check("service worker refuses to register outside https", () => {
   assert(A.swAllowed("file:", false) === false, "would register from file");

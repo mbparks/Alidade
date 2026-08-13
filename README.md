@@ -1,6 +1,6 @@
 # ALIDADE
 
-**FI-225 (proposed number, unconfirmed) &middot; v1.2.2**
+**FI-228 &middot; v1.2.3**
 
 A handheld position and bearing instrument for a smartphone. It answers three questions in the field: where am I, how high am I, and what am I looking at.
 
@@ -91,8 +91,8 @@ Every proof files its verdict with the fix, heading, screen angle and orientatio
 ## Test state
 
 - 52 in-app assertions, available from the SELF TEST button on station 07.
-- 86 harness checks in `harness.js` covering the static audit, WCAG contrast in all four themes, layout overflow guards, the DOM, and the in-app run.
-- All green at v1.2.2.
+- 91 harness checks in `harness.js` covering the static audit, WCAG contrast in all four themes, layout overflow guards, the DOM, and the in-app run.
+- All green at v1.2.3.
 
 Run the harness with:
 
@@ -120,6 +120,8 @@ blog-draft-alidade-v1.2.md  Gears of Resistance draft, v1.2
 ```
 
 ## Changelog
+
+**v1.2.3** &middot; the sight station works, and the instrument is catalogued as FI-228 (the proposed 225 went elsewhere). The camera placeholder carried `display:flex` from its class, which outranks the `hidden` attribute, so the "camera not started" notice stayed on screen over a running stream and made the station look dead. A global hidden guard fixes it and a harness check keeps it fixed. Station 04 gained its own ENABLE COMPASS button, a compass status row and a camera stream row, so it no longer depends on the operator knowing to visit station 03 first. Refusals from SHOOT BEARING and CAPTURE SIGHTING are now shown on the station instead of only in the log, and they say what to do about it. The camera start calls play explicitly and reports if the video will not run. The render loop is wrapped so one thrown frame can no longer freeze every live readout in the instrument.
 
 **v1.2.2** &middot; header layout fix. The brand row was a single non wrapping flex line, and the theme select sized itself to its longest option, which pushed the whole document wider than a phone screen and clipped every station on the right. The row now wraps, the two selectors are grouped so they drop to their own line together under 400 px, the selects are width capped, and the document carries a horizontal overflow guard. Tables are fixed layout with wrapping cells, the footer wraps, and the long theme option is shortened. Three harness checks added so the overflow cannot come back unnoticed.
 

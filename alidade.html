@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ALIDADE :: alidade.html :: v1.2.2 -->
+<!-- ALIDADE :: alidade.html :: v1.2.3 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -32,6 +32,9 @@ html[data-theme="hc"]{
   --bad:#ff9c8c; --accent:#8fd8ff; --shadow:rgba(0,0,0,.9);
 }
 *{box-sizing:border-box;min-width:0}
+/* the hidden attribute has to outrank any class that sets display, or an element
+   told to hide itself stays on screen. This bit us on the camera placeholder. */
+[hidden]{display:none!important}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--f-mid);
   width:100%;max-width:100%;overflow-x:hidden}
@@ -134,7 +137,7 @@ ul.tight li{margin:3px 0}
     </svg>
     <div class="idblock">
       <h1 class="brand">ALIDADE</h1>
-      <div class="sub"><span id="fiLabel">FI-225</span> &middot; v<span id="verLabel">1.0.0</span></div>
+      <div class="sub"><span id="fiLabel">FI-228</span> &middot; v<span id="verLabel">1.0.0</span></div>
     </div>
     <div class="selectors">
       <div class="field">
@@ -371,9 +374,13 @@ ul.tight li{margin:3px 0}
     <div class="btnrow">
       <button id="btnCamStart" class="primary">START CAMERA</button>
       <button id="btnCamStop">STOP</button>
+      <button id="btnSightOrient">ENABLE COMPASS</button>
       <button id="btnShoot">SHOOT BEARING</button>
       <button id="btnCapture">CAPTURE SIGHTING</button>
     </div>
+    <div id="sightMsg"></div>
+    <div class="rowlab"><span class="k">Compass</span><span class="v" id="sCompass">not enabled</span></div>
+    <div class="rowlab"><span class="k">Camera stream</span><span class="v mono" id="sStream">not started</span></div>
     <div class="rowlab"><span class="k">Camera axis bearing</span><span class="v mono" id="sBear">-</span></div>
     <div class="rowlab"><span class="k">Vertical angle</span><span class="v mono" id="sElev">-</span></div>
     <div class="rowlab"><span class="k">Roll</span><span class="v mono" id="sRoll">-</span></div>
@@ -586,7 +593,7 @@ ul.tight li{margin:3px 0}
   </div>
   <div class="card">
     <h2>ABOUT</h2>
-    <div class="rowlab"><span class="k">Instrument</span><span class="v">ALIDADE, FI-225</span></div>
+    <div class="rowlab"><span class="k">Instrument</span><span class="v">ALIDADE, FI-228</span></div>
     <div class="rowlab"><span class="k">Version</span><span class="v mono" id="aboutVer">1.0.0</span></div>
     <div class="rowlab"><span class="k">Licence</span><span class="v">GPL-3.0</span></div>
     <div class="rowlab"><span class="k">Vendored libraries</span><span class="v">none</span></div>
@@ -610,7 +617,7 @@ ul.tight li{margin:3px 0}
 /* ============================================================
    ALIDADE :: core
    ============================================================ */
-var APP = { name:"ALIDADE", fi:"FI-225", version:"1.2.2" };
+var APP = { name:"ALIDADE", fi:"FI-228", version:"1.2.3" };
 
 var S = {
   fix:null, fixSource:"none", fixT:0,
@@ -1584,19 +1591,48 @@ $("btnCamStart").addEventListener("click", function(){
       S.cam.stream = st; S.cam.on = true;
       S.cam.track = st.getVideoTracks()[0] || null;
       var v = $("cam"); v.srcObject = st; $("camEmpty").hidden = true;
+      if (v.play){
+        var pr = v.play();
+        if (pr && pr.catch) pr.catch(function(e){
+          sightMsg("The camera opened but the video would not play: " + e.name + ". Tap the picture once.", "warn");
+        });
+      }
       refreshCamSignature(true);
-      log("camera started", true); renderCaps();
+      log("camera started", true); renderCaps(); renderSight();
     })
     .catch(function(e){
       txt("camEmpty","Camera refused: " + e.name + ". " + e.message);
+      sightMsg("Camera refused: " + e.name + ". " + e.message, "bad");
       log("camera refused: " + e.name, true);
     });
 });
 $("btnCamStop").addEventListener("click", function(){
   if (S.cam.stream){ S.cam.stream.getTracks().forEach(function(t){ t.stop(); }); }
   S.cam.stream = null; S.cam.on = false; S.cam.track = null; $("cam").srcObject = null; $("camEmpty").hidden = false;
+  renderSight();
 });
 
+function sightMsg(text, kind){
+  var el = $("sightMsg"); if (!el) return;
+  clear(el);
+  if (!text) return;
+  var d = document.createElement("div");
+  d.className = kind === "bad" ? "badbox" : (kind === "warn" ? "warnbox" : "note");
+  d.textContent = text;
+  el.appendChild(d);
+}
+function renderSight(){
+  var h = currentHeading();
+  txt("sCompass", h ? (S.north.oSrc + (S.north.oAbs ? ", absolute frame" : ", RELATIVE frame, this is not north"))
+                    : "not enabled, tap ENABLE COMPASS");
+  var st = "not started";
+  if (S.cam.on){
+    var v = $("cam");
+    var w = v && v.videoWidth ? v.videoWidth : 0, hh = v && v.videoHeight ? v.videoHeight : 0;
+    st = w ? (w + "x" + hh + (v.paused ? ", paused" : ", running")) : "opening";
+  }
+  txt("sStream", st);
+}
 function activeFocal(){
   if (S.cam.f) return S.cam.f;
   return fovToFocal(65); /* drawing default only, never treated as calibrated */
@@ -1631,7 +1667,7 @@ function drawOverlay(){
     g.fillStyle = bad; g.font = "20px monospace"; g.textAlign = "center";
     g.fillText("NO HEADING", W/2, H/2);
     g.font = "14px monospace"; g.fillStyle = faint;
-    g.fillText("enable orientation on station 03", W/2, H/2 + 24);
+    g.fillText("tap ENABLE COMPASS below", W/2, H/2 + 24);
     return;
   }
   var camAz = h.camAz, camEl = h.camEl;
@@ -1718,7 +1754,17 @@ function drawOverlay(){
   g.fillText("vert " + camEl.toFixed(1) + "\u00b0", W-12, H-42);
   g.fillText(S.north.decl !== null ? "decl " + S.north.decl.toFixed(1) + "\u00b0" : "no declination", W-12, H-22);
 }
-function loop(){ drawOverlay(); renderNorth(); requestAnimationFrame(loop); }
+var loopErrors = 0;
+function loop(){
+  /* one thrown frame used to kill the animation callback and freeze every live
+     readout in the instrument. The frame is allowed to fail, the loop is not. */
+  try { drawOverlay(); renderNorth(); renderSight(); }
+  catch(e){
+    loopErrors++;
+    if (loopErrors <= 3) log("render frame failed: " + (e && e.message), true);
+  }
+  requestAnimationFrame(loop);
+}
 
 
 /* ---------- calibration profiles ---------- */
@@ -1887,12 +1933,19 @@ function renderMarks(){
     var tr2 = document.createElement("tr"); cell(tr2, "no marks"); tb.appendChild(tr2);
   }
 }
+$("btnSightOrient").addEventListener("click", function(){ enableOrientation(); renderSight(); });
 $("btnShoot").addEventListener("click", function(){
   var h = currentHeading(), f = S.fix;
-  if (!h || !f){ log("ray refused: needs a fix and a heading", true); return; }
+  if (!h || !f){
+    sightMsg("Bearing refused: " + (!h ? "no compass, tap ENABLE COMPASS" : "no position, start the fix on station 01") + ".", "bad");
+    log("ray refused: needs a fix and a heading", true);
+    return;
+  }
   S.rays.push({ id:"r"+Date.now(), lat:f.lat, lon:f.lon, bearing:h.camAz,
                 elev:h.camEl, at:new Date().toISOString(), acc:f.acc, sel:false });
-  persist(); renderRays(); log("bearing shot " + h.camAz.toFixed(1) + " deg", true);
+  persist(); renderRays();
+  sightMsg("Bearing " + h.camAz.toFixed(1) + " degrees stored as ray " + S.rays.length + ".", "note");
+  log("bearing shot " + h.camAz.toFixed(1) + " deg", true);
 });
 $("btnRayClear").addEventListener("click", function(){ S.rays = []; persist(); renderRays(); });
 function renderRays(){
@@ -2201,7 +2254,9 @@ $("btnCapture").addEventListener("click", function(){
     fovDeg:S.cam.fovDeg, fovSource:S.cam.fovSrc, fixSource:S.fixSource,
     image: cv.toDataURL("image/png")
   };
-  S.sightings.push(rec); renderSightings(); log("sighting captured", true);
+  S.sightings.push(rec); renderSightings();
+  if (!h) sightMsg("Sighting captured with no compass reading in it. Tap ENABLE COMPASS before the next one.", "warn");
+  log("sighting captured", true);
   showStation("evid");
 });
 function renderSightings(){
@@ -2878,7 +2933,7 @@ function boot(){
   $("unitSel").value = S.units;
   relabelUnits();
   restore();
-  renderMarks(); renderRays(); renderSightings(); renderElev(); renderNorth(); renderFov(); renderCaps(); renderSettle(); renderProofs();
+  renderMarks(); renderRays(); renderSightings(); renderElev(); renderNorth(); renderFov(); renderCaps(); renderSettle(); renderProofs(); renderSight();
   if (screen.orientation && screen.orientation.addEventListener){
     screen.orientation.addEventListener("change", function(){
       S.north.screen = screen.orientation.angle; renderNorth();
@@ -2902,6 +2957,7 @@ window.ALIDADE = {
   proofBenchmark:proofBenchmark, proofResection:proofResection, circMean:circMean,
   lstsq:lstsq, unwrapDeg:unwrapDeg, spinFit:spinFit, spinAnalyse:spinAnalyse,
   fmtLen:fmtLen, fmtRange:fmtRange, fmtSpeed:fmtSpeed, fmtSigned:fmtSigned,
+  renderSight:renderSight, loop:loop,
   mToDisp:mToDisp, dispToM:dispToM, setUnits:function(u){ setUnits(u, false); },
   solveFocal3:solveFocal3, camSignature:camSignature,
   trueHeading:trueHeading,
